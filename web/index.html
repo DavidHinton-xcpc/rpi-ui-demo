@@ -1,31 +1,19 @@
-<!doctype html>
-<html lang="zh-CN" data-theme="">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<meta name="theme-color" content="#f5f5f7">
-<title>rpi — Workspace（演示）</title>
-<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
-<link rel="stylesheet" href="../assets/lucide.css">
-<link rel="stylesheet" href="web.css">
-</head>
-<body>
-<div id="root"></div>
-
-<div class="demo-bar" id="demoBar">
-  <span>▶ 演示脚本</span>
-  <select id="script">
-    <option value="debug">排查登录失败</option>
-    <option value="review">审阅变更</option>
-    <option value="toolproc">多工具过程（Tool process）</option>
-  </select>
-  <button class="primary" id="play">播放</button>
-  <span class="sp"></span>
-  <span><kbd>/</kbd> 命令</span>
-  <span><kbd>Ctrl</kbd><kbd>K</kbd> 搜索</span>
-  <span id="hint">宽窄窗口自动切换桌面 / 手机布局</span>
-</div>
-
-<script src="web.js"></script>
-</body>
-</html>
+<!doctype html><html lang="en"><head><script>(function registerWorker(base) {
+  if (!("serviceWorker" in navigator)) return;
+  // The worker must control the page before the app issues its first API call,
+  // otherwise that request reaches GitHub Pages and 404s. First visit: register,
+  // then reload once under worker control. Later visits are controlled from the
+  // start (the registration is persisted by the browser).
+  window.addEventListener("load", async () => {
+    try {
+      const reg = await navigator.serviceWorker.register(base + "/web/demo-sw.js", { scope: base + "/web/" });
+      if (navigator.serviceWorker.controller) return;
+      await new Promise((resolve) => {
+        navigator.serviceWorker.addEventListener("controllerchange", resolve, { once: true });
+      });
+      location.reload();
+    } catch {}
+  });
+})("/rpi-ui-demo");</script><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"/><meta name="theme-color" content="#f5f5f7"/><title>rpi — Workspace</title><link rel="icon" type="image/svg+xml" href="./favicon.svg?v=2"/><link rel="manifest" href="./manifest.webmanifest"/><link rel="apple-touch-icon" sizes="512x512" href="./manifest-icon-maskable.png?v=3"/><meta name="apple-mobile-web-app-title" content="rpi"/><meta name="apple-mobile-web-app-status-bar-style" content="default"/>  <script type="module" crossorigin src="./assets/index-PhQZ4-b_.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BgVcI94X.css">
+</head><body><div id="root"></div></body></html>

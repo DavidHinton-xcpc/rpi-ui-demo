@@ -1,0 +1,10 @@
+{
+  "repository": "https://github.com/pi-rust/rpi-extension",
+  "license": "MIT",
+  "commit": "7ba54bfb58645c09b898f0782e23077067f39b0f",
+  "ref": "rpi-web-v0.2.5-preview",
+  "package": "packages/rpi-web",
+  "version": "0.2.5-preview",
+  "base": "/rpi-ui-demo",
+  "builtAt": "2026-12-20T10:45:22.081Z"
+}

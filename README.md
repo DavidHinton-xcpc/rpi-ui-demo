@@ -8,18 +8,30 @@
 
 | 页面 | 复刻对象 | 版本 | 还原依据 |
 | --- | --- | --- | --- |
-| [`tui/`](tui/) | 终端 TUI（`packages/rpi-tui`） | v0.24.4 | `brand.rs` 字标、`ui/welcome.rs` 头部、`tool_panel.rs` / `tool_execution.rs` / `bash_execution.rs` 面板、`footer.rs` 两行状态栏、`theme.rs` ANSI-256 配色 |
-| [`web/`](web/) | rpi Web（`packages/rpi-web/frontend`） | v0.2.5-preview | `styles.css` 设计 token、`App.tsx` / `ProjectSidebar.tsx` / `ToolDisclosure.tsx` 结构、`login.css`、767px 手机断点 |
-| [`workrpi/`](workrpi/) | WorkrPi 桌面端 + 移动端 | v0.1.71 | `apps/work-desktop` 的 `layout/` 几何常量（42px rail · 275px 导航 · 720px 阅读列）、`theme_contract.rs` 五套主题、`apps/work-mobile` 的 `work_theme.dart` 与 `workspace.dart` |
+| [`tui/`](tui/) | 终端 TUI（`packages/rpi-tui`） | v0.24.5-preview | 着色 token 由 `tools/gen-tui-theme.mjs` 从 `pi-rust v1.4.0 crates/rpi-tui/src/theme.rs` 逐项导出（3 套主题 × 123 token）；`brand.rs` 字标、`ui/welcome.rs`、`tool_panel.rs` / `tool_execution.rs` / `bash_execution.rs`、`footer.rs` 两行状态栏、`commands.rs` 32 条内置 + 11 条前端命令、`/hotkeys` 17 条 |
+| [`web/`](web/) | rpi Web（`packages/rpi-web/frontend`） | v0.2.5-preview | **原版 React 前端原样构建**（`tools/build-web.mjs`，仅改 API 前缀，未改一行源码），由 `web/demo-sw.js` 的 Service Worker 提供占位 API；设计 token / 布局 / 交互全部是上游真实实现 |
+| [`workrpi/`](workrpi/) | WorkrPi 桌面端 + 移动端 | v0.1.71 | 颜色由 `tools/gen-workrpi-theme.mjs` 从 `theme_contract.rs` `build_tokens()` + `theme_design.rs` + `apps/work-desktop/src/theme.rs` 移植（5 主题 × 2 明暗 × 170 token）；几何取自 `layout/mod.rs`（42px rail · 275px 导航 · 720px 阅读列 · inspector = clamp(38% 宽, 320, 剩余−600)）与 `sidebar/`、`composer/`、`transcript/`、`tool_activity/`、`project_files.rs` 的布局与文案 |
 
 桌面和手机布局都做了：rpi Web 按视口自动切换；WorkrPi 在页内一键切换桌面版 / 移动版。
 
 ## 能玩什么
 
-- **演示脚本**：每个界面内置 3–4 条真实场景（排查登录失败、审阅变更、重构、调技能），点「播放」或在输入框里直接打字，会按真实节奏逐步出现：你的消息 → 思考 → 工具调用 / 命令输出 → 最终回复。可随时停止。
-- **斜杠命令**：输入 `/` 弹出命令菜单（`/model` `/thinking` `/tools` `/compact` `/help` …），和真实产品的命令表一致。
+- **演示脚本**：每个界面内置 3–4 条场景（排查登录失败、审阅变更、重构、发布说明 …），点「播放」或在输入框里直接打字，会按真实节奏逐步出现：你的消息 → 思考 → 工具调用 / 命令输出 → 最终回复。可随时停止（按钮 / Esc）。
+- **斜杠命令**：输入 `/` 弹出命令菜单（`/model` `/thinking` `/tools` `/compact` `/help` `/hotkeys` …），和真实命令表一致。
 - **主题**：TUI 三套（dark / light / monochrome），rpi Web 浅 / 深色，WorkrPi 五套（Codex 黑白 / 纸与苔绿 / 海湾蓝 / 石墨紫 / Reddit 橙）× 明暗。
-- **其它可点的**：侧栏折叠、会话切换、工具行展开、模型 / 思考深度切换、设置弹窗、WorkrPi 的「变更 / 文件」审查面板。
+- **其它可点的**：侧栏折叠、会话切换、工具行展开、场景里的失败命令（红色 exit）、模型 / 思考等级选择器（WorkrPi 416px 弹出菜单）、设置弹窗、WorkrPi 的「文件 / 变更」审查面板与 diff、移动端抽屉等。
+
+## 测试
+
+三套交互回归脚本（Playwright + Chrome，也用于截图比对）：
+
+```bash
+node tools/verify-tui.mjs      # 42 项：键位、斜杠命令、补全弹窗、面板、主题、播放
+node tools/verify-web.mjs      # 47 项：登录、会话点击、工具组、模型/思考、设置、移动端、登出
+node tools/verify-workrpi.mjs  # 42 项：几何/配色 token、会话切换、播放、检查器、配置菜单、移动端
+```
+
+脚本默认访问本地静态服务（`python3 -m http.server 8766 --directory ~/demo-bench/serve`，其中 `rpi-ui-demo` 指向本仓库）。`tools/gen-*.mjs` 与 `tools/build-web.mjs` 用来从上游源码重新生成 tokens / 前端。
 
 ## 运行
 
@@ -29,11 +41,12 @@
 index.html          入口合集
 assets/             品牌 logo、lucide 图标字体
 tui/                终端 TUI 复刻
-web/                rpi Web 复刻（响应式：桌面 + 手机）
-workrpi/            WorkrPi 复刻（桌面 + 移动版切换）
+web/                rpi Web（原版前端 + Service Worker 占位 API，响应式：桌面 + 手机）
+workrpi/            WorkrPi（桌面 + 移动版切换）
+tools/              生成脚本 + 三套交互回归脚本
 ```
 
 ## 说明
 
-- 页面里出现的项目名、路径、提交号、用量数字都是示例数据。
+- 页面里出现的项目名、路径、提交号、用量数字都是示例数据（`demo-api` / `demo-docs` / `sample/*`）。
 - 这是独立的演示项目，不属于 rpi 上游仓库；界面版权归 rpi / pi-rust / WorkrPi 各自的作者。

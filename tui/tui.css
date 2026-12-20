@@ -1,36 +1,4 @@
-/* rpi-tui 0.24.4 — pixel replica of the terminal UI.
-   Colors are the ANSI-256 palette from crates/rpi-tui/src/theme.rs (dark preset),
-   resolved to xterm RGB. Layout rules mirror tool_panel.rs / footer.rs / brand.rs. */
-:root{
-  --t-bg:#1e1e1e;--t-fg:#d0d0d0;--t-default:#d0d0d0;
-  --t-muted:#808080;--t-dim:#6c6c6c;--t-accent:#87af87;--t-error:#af5f5f;--t-success:#87af5f;
-  --t-warning:#d7d700;--t-info:#5fd7ff;--t-surface:#303030;--t-border:#5f87af;--t-border-accent:#00d7ff;
-  --t-selection:#5f5f87;--t-md-heading:#d7af5f;--t-md-link:#87afd7;--t-md-link-url:#6c6c6c;--t-md-code:#8abeb7;
-  --t-md-code-bg:#30343b;--t-md-code-block:#d4d4d4;--t-md-code-block-bg:#282c34;--t-md-code-block-border:#808080;
-  --t-md-quote:#808080;--t-md-hr:#808080;--t-md-list-bullet:#87af87;--t-thinking:#808080;
-  --t-tool-pending:#282c34;--t-tool-success:#263034;--t-tool-error:#37282d;--t-tool-title:#d0d0d0;--t-tool-output:#808080;
-  --t-bash-mode:#87af5f;--t-custom-bg:#2d2838;--t-custom-label:#9575cd;--t-diff-add:#87af5f;--t-diff-remove:#af5f5f;--t-diff-ctx:#808080;
-  --t-shell:#0f0f0f;--t-chrome:#2a2a2a;--t-chrome-text:#9a9a9a;
-  --cols:110;--rows:34;--cw:8.4px;--lh:1.2;
-}
-:root[data-theme="light"]{
-  --t-bg:#ffffff;--t-fg:#252529;--t-default:#252529;--t-muted:#6e6e73;--t-dim:#9a9a9f;--t-accent:#1f8a7a;--t-error:#c0392b;--t-success:#2e7d32;
-  --t-warning:#b7791f;--t-info:#0369a1;--t-surface:#eeeeee;--t-border:#5f87af;--t-border-accent:#00a8c4;--t-selection:#d6d6e4;
-  --t-md-heading:#a06a00;--t-md-link:#2f6fb0;--t-md-link-url:#8a8a8f;--t-md-code:#1f8a7a;--t-md-code-bg:#eceef1;--t-md-code-block:#252529;--t-md-code-block-bg:#f3f3f5;--t-md-code-block-border:#b0b0b6;
-  --t-md-quote:#6e6e73;--t-md-hr:#c8c8cc;--t-md-list-bullet:#1f8a7a;--t-thinking:#6e6e73;
-  --t-tool-pending:#f0f1f3;--t-tool-success:#eaf2ee;--t-tool-error:#f7e9e8;--t-tool-title:#252529;--t-tool-output:#5a5a60;
-  --t-bash-mode:#2e7d32;--t-custom-bg:#ece8f3;--t-custom-label:#6a45a8;--t-diff-add:#2e7d32;--t-diff-remove:#c0392b;--t-diff-ctx:#6e6e73;
-  --t-shell:#e9e9ed;--t-chrome:#d9d9df;--t-chrome-text:#5a5a60;
-}
-:root[data-theme="mono"]{
-  --t-bg:#000000;--t-fg:#e0e0e0;--t-default:#e0e0e0;--t-muted:#9a9a9a;--t-dim:#6a6a6a;--t-accent:#e0e0e0;--t-error:#e0e0e0;--t-success:#e0e0e0;
-  --t-warning:#e0e0e0;--t-info:#e0e0e0;--t-surface:#2a2a2a;--t-border:#e0e0e0;--t-border-accent:#e0e0e0;--t-selection:#555555;
-  --t-md-heading:#e0e0e0;--t-md-link:#e0e0e0;--t-md-link-url:#9a9a9a;--t-md-code:#e0e0e0;--t-md-code-bg:#2a2a2a;--t-md-code-block:#e0e0e0;--t-md-code-block-bg:#1a1a1a;--t-md-code-block-border:#9a9a9a;
-  --t-md-quote:#9a9a9a;--t-md-hr:#555555;--t-md-list-bullet:#e0e0e0;--t-thinking:#9a9a9a;
-  --t-tool-pending:#1a1a1a;--t-tool-success:#1a1a1a;--t-tool-error:#1a1a1a;--t-tool-title:#e0e0e0;--t-tool-output:#9a9a9a;
-  --t-bash-mode:#e0e0e0;--t-custom-bg:#1a1a1a;--t-custom-label:#e0e0e0;--t-diff-add:#e0e0e0;--t-diff-remove:#e0e0e0;--t-diff-ctx:#9a9a9a;
-  --t-shell:#000000;--t-chrome:#2a2a2a;--t-chrome-text:#9a9a9a;
-}
+@import url("tui-theme.css");
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;background:var(--t-shell);color:var(--t-fg)}
 body{font-family:"DejaVu Sans Mono","Noto Sans Mono","SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
@@ -55,7 +23,7 @@ body{font-family:"DejaVu Sans Mono","Noto Sans Mono","SFMono-Regular",Menlo,Cons
 .ansi{white-space:pre}
 .fg-muted{color:var(--t-muted)}.fg-dim{color:var(--t-dim)}.fg-accent{color:var(--t-accent)}.fg-error{color:var(--t-error)}.fg-success{color:var(--t-success)}
 .fg-warning{color:var(--t-warning)}.fg-info{color:var(--t-info)}.fg-heading{color:var(--t-md-heading)}.fg-link{color:var(--t-md-link)}.fg-link-url{color:var(--t-md-link-url)}
-.fg-code{color:var(--t-md-code);background:var(--t-md-code-bg)}.fg-quote{color:var(--t-md-quote)}.fg-bash{color:var(--t-bash-mode)}.fg-output{color:var(--t-tool-output)}
+.fg-code{color:var(--t-md-code);background:var(--t-md-code-bg)}.fg-quote{color:var(--t-md-quote)}.fg-hr{color:var(--t-md-hr)}.fg-title{color:var(--t-tool-title)}.fg-bash{color:var(--t-bash-mode)}.fg-output{color:var(--t-tool-output)}
 .fg-thinking{color:var(--t-thinking);font-style:italic}.fg-custom-label{color:var(--t-custom-label)}.fg-diff-add{color:var(--t-diff-add)}.fg-diff-remove{color:var(--t-diff-remove)}.fg-diff-ctx{color:var(--t-diff-ctx)}
 .b{font-weight:700}.i{font-style:italic}.u{text-decoration:underline}.strike{text-decoration:line-through}
 .bg-surface{background:var(--t-surface)}
@@ -110,3 +78,7 @@ body{font-family:"DejaVu Sans Mono","Noto Sans Mono","SFMono-Regular",Menlo,Cons
 .demo-bar kbd{font:inherit;font-size:11px;padding:1px 6px;border:1px solid color-mix(in srgb,var(--t-fg) 22%,transparent);border-bottom-width:2px;border-radius:5px;color:color-mix(in srgb,var(--t-fg) 65%,transparent)}
 @media(max-width:760px){:root{--cw:calc((100vw - 40px) / 80)}}.demo-bar .hide-sm{display:none}
 @media(max-width:760px){.demo-bar .hide-sm{display:none}}
+/* completion.rs: popup rows sit in the editor dock, above the editor */
+#slash-popup{padding:0 6px 2px;white-space:pre;font:inherit}
+#slash-popup .srow{display:block;overflow:hidden;text-overflow:ellipsis}
+\n.thinking-row.hidden{display:none}\n
