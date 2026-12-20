@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>rpi UI 演示 — 安装前先体验 TUI · rpi Web · WorkrPi</title>
+<meta name="description" content="在安装之前，先在浏览器里 1:1 体验 rpi 的三个官方界面：终端 TUI、rpi Web 工作区、WorkrPi 桌面与移动端。全部按脚本播放，不需要模型，也不会发送任何数据。">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<style>
+:root{
+  --bg:#f5f5f7;--card:#fff;--text:#1d1d1f;--muted:#6e6e73;--line:#e3e3e8;--blue:#0071e3;--blue-text:#005fc5;--soft:#f5f5f7;--hover:#e9e9ed;
+  --radius:18px;
+}
+:root[data-theme="dark"]{--bg:#161618;--card:#1c1c1e;--text:#f2f2f4;--muted:#aeafb8;--line:#3a3a3e;--blue:#3093ff;--blue-text:#74b6ff;--soft:#252527;--hover:#38383c;color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;min-height:100dvh}
+a{color:var(--blue-text);text-decoration:none}
+button{font:inherit;cursor:pointer}
+.top{display:flex;align-items:center;justify-content:space-between;padding:20px 32px}
+.brand{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:650;letter-spacing:-.4px}
+.brand img{width:28px;height:28px}
+.brand small{font-weight:400;color:var(--muted);font-size:13px;margin-left:2px}
+.theme{width:40px;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--muted);display:grid;place-items:center}
+.hero{max-width:1040px;margin:0 auto;padding:56px 24px 18px;text-align:center}
+.hero h1{font-size:clamp(30px,4.2vw,46px);font-weight:650;letter-spacing:-1.4px;line-height:1.15;margin:0 0 16px}
+.hero p{font-size:15px;line-height:1.8;color:var(--muted);max-width:600px;margin:0 auto}
+.pills{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:22px 0 8px}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--muted);font-size:12px}
+.pill b{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
+.cards{max-width:1040px;margin:34px auto 0;padding:0 24px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;text-align:left;color:var(--text);transition:transform .18s,box-shadow .18s,border-color .18s;box-shadow:0 1px 2px #00000008}
+@media(hover:hover){.card:hover{transform:translateY(-3px);box-shadow:0 14px 40px #00000014;border-color:color-mix(in srgb,var(--blue) 40%,var(--line))}}
+.preview{position:relative;height:190px;overflow:hidden;border-bottom:1px solid var(--line);background:#1e1e1e}
+.card.web .preview{background:#f5f5f7}
+.card.work .preview{background:#fafafa}
+.preview svg{position:absolute;inset:0;width:100%;height:100%}
+.body{padding:18px 20px 20px;display:flex;flex-direction:column;gap:8px;flex:1}
+.body h2{margin:0;font-size:19px;font-weight:650;letter-spacing:-.4px;display:flex;align-items:center;gap:9px}
+.tag{font-size:10px;font-weight:600;letter-spacing:.3px;padding:2px 7px;border-radius:999px;background:var(--soft);border:1px solid var(--line);color:var(--muted);text-transform:uppercase}
+.body p{margin:0;font-size:13px;line-height:1.7;color:var(--muted)}
+.meta{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;font-size:11px;color:var(--muted)}
+.meta span{display:inline-flex;align-items:center;gap:5px}
+.cta{margin-top:auto;padding-top:14px;display:flex;align-items:center;justify-content:space-between}
+.cta .go{display:inline-flex;align-items:center;gap:7px;color:var(--blue-text);font-weight:600;font-size:14px}
+.note{max-width:1040px;margin:22px auto 0;padding:0 24px;font-size:12px;color:var(--muted);line-height:1.75}
+.note b{color:var(--text)}
+.how{max-width:1040px;margin:40px auto 0;padding:0 24px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.how div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.how strong{display:block;font-size:13px;margin-bottom:6px}
+.how span{font-size:12px;color:var(--muted);line-height:1.7}
+footer{max-width:1040px;margin:44px auto 40px;padding:0 24px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+footer a{color:var(--muted)}
+@media(max-width:900px){.cards{grid-template-columns:1fr}.how{grid-template-columns:1fr}.preview{height:170px}}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="brand"><img src="assets/rpi-logo.png" alt=""> rpi <small>UI 演示</small></div>
+  <button class="theme" id="theme" aria-label="切换明暗"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+</div>
+
+<section class="hero">
+  <h1>安装之前，先试一试。</h1>
+  <p>rpi 的三个官方界面都按最新版本 1:1 复刻成了网页。按脚本播放，不调用模型，不发送任何数据 —— 随便点、随便输，感受真实的操作节奏。</p>
+  <div class="pills">
+    <span class="pill">TUI <b>v0.24.4</b></span>
+    <span class="pill">rpi Web <b>v0.2.5-preview</b></span>
+    <span class="pill">WorkrPi <b>v0.1.71</b></span>
+    <span class="pill">rpi 核心 <b>v1.4.0</b></span>
+  </div>
+</section>
+
+<section class="cards">
+  <a class="card tui" href="tui/index.html">
+    <div class="preview" aria-hidden="true">
+      <svg viewBox="0 0 320 190" preserveAspectRatio="xMidYMid slice" font-family="DejaVu Sans Mono,Menlo,Consolas,monospace" font-size="9">
+        <rect width="320" height="190" fill="#1e1e1e"/>
+        <g fill="#87af87" font-family="DejaVu Sans Mono,Menlo,Consolas,monospace" font-size="7" letter-spacing="0">
+          <text x="10" y="22">   ▄▄  ████  ▄▄</text><text x="10" y="30">  █████▀▀▀▀█████</text><text x="10" y="38">  ▄██ ▄▄     ██▄</text>
+        </g>
+        <g fill="#d0d0d0" font-size="7"><text x="158" y="22">▄▄▄▄▄▄▄▄    ▄▄▄</text><text x="158" y="30">███▀▀▀▀██▄  ▀▀▀</text><text x="158" y="38">██▀▀     ███████</text></g>
+        <g font-size="7.5>
+          <text x="10" y="58" fill="#808080">interactive TUI · library-first agent runtime</text>
+          <text x="10" y="70" fill="#6c6c6c">Enter send · Shift+Enter newline · Ctrl+C clear · Esc abort · /help</text>
+          <text x="10" y="84" fill="#87af87">Context (1)</text><text x="72" y="84" fill="#6c6c6c">~/project/AGENTS.md</text>
+          <text x="10" y="96" fill="#87af87">Tools (11)</text><text x="64" y="96" fill="#808080">read · bash · edit · write · docs · durable</text>
+          <text x="10" y="108" fill="#87af87">Skills (5)</text><text x="66" y="108" fill="#808080">pi-rust-pr · syncthing-ops · draftmux</text>
+        </g>
+        <line x1="0" y1="118" x2="320" y2="118" stroke="#4e4e4e"/>
+        <rect x="10" y="136" width="300" height="30" rx="1" fill="none" stroke="#5f87af"/>
+        <text x="16" y="155" fill="#6c6c6c" font-size="8">Type a message, / for commands</text>
+        <text x="10" y="178" fill="#6c6c6c" font-size="7.5">~/project (main) · demo-session</text>
+        <text x="10" y="187" fill="#6c6c6c" font-size="7.5">↑1.2k ↓340 R18k CH93.1% $0.021 12.4%/1.0M (auto)</text>
+        <text x="228" y="187" fill="#6c6c6c" font-size="7.5">(zcode) glm-4.6 • medium</text>
+      </svg>
+    </div>
+    <div class="body">
+      <h2><img src="assets/rpi-logo.png" width="26" height="26" alt=""> 终端 TUI <span class="tag">v0.24.4</span></h2>
+      <p>在终端里运行的 rpi。齿轮字标欢迎页、带背景的工具面板、两行 footer、斜杠命令和补全菜单，全部按真实渲染逻辑复刻。</p>
+      <div class="meta"><span>⌨ 键盘驱动</span><span>50+ 斜杠命令</span><span>3 套主题</span></div>
+      <div class="cta"><span class="muted" style="font-size:12px">桌面浏览器打开</span><span class="go">进入 TUI 演示 →</span></div>
+    </div>
+  </a>
+
+  <a class="card web" href="web/index.html">
+    <div class="preview" aria-hidden="true">
+      <svg viewBox="0 0 320 190" preserveAspectRatio="xMidYMid slice" font-family="-apple-system,Segoe UI,PingFang SC,sans-serif">
+        <rect width="320" height="190" fill="#fff"/>
+        <rect width="82" height="190" fill="#f3f3f5"/>
+        <line x1="82" y1="0" x2="82" y2="190" stroke="#e3e3e8"/>
+        <circle cx="12" cy="13" r="6" fill="none" stroke="#1d1d1f" stroke-width="1.6"/><text x="22" y="16" font-size="9" font-weight="650" fill="#1d1d1f">rpi</text>
+        <rect x="6" y="27" width="70" height="17" rx="4" fill="#fff" stroke="#e3e3e8"/><text x="16" y="38" font-size="6.5" fill="#252529">New session</text>
+        <text x="10" y="60" font-size="6.5" fill="#62626a">Search chats</text><text x="10" y="72" font-size="6.5" fill="#62626a">Recent chats</text>
+        <text x="10" y="90" font-size="6" fill="#62626a" font-weight="600">Projects</text>
+        <rect x="4" y="100" width="74" height="14" rx="4" fill="#e5efff"/><text x="12" y="109" font-size="6.5" fill="#005fc5">demo-project</text>
+        <text x="18" y="126" font-size="6.5" fill="#62626a">Review login flow</text><text x="18" y="138" font-size="6.5" fill="#62626a">Fix flaky test</text>
+        <line x1="82" y1="22" x2="320" y2="22" stroke="#e3e3e8"/>
+        <text x="98" y="15" font-size="7" fill="#62626a">demo-project · Review login flow</text>
+        <circle cx="300" cy="13" r="2" fill="#218147"/><text x="306" y="15" font-size="6" fill="#62626a">ready</text>
+        <rect x="150" y="48" width="150" height="18" rx="7" fill="#f5f5f7" stroke="#e3e3e8"/><text x="158" y="60" font-size="7" fill="#252529">Look at the login flow and find bugs</text>
+        <text x="100" y="84" font-size="7" fill="#62626a">›  read  src/login.rs</text><text x="100" y="96" font-size="7" fill="#62626a">›  bash cargo test -p auth</text>
+        <text x="100" y="114" font-size="7" fill="#252529">The login flow has two issues:</text><text x="100" y="126" font-size="7" fill="#252529">1. Session cookies are not rotated.</text>
+        <rect x="96" y="142" width="208" height="30" rx="9" fill="#fff" stroke="#e3e3e8"/>
+        <text x="104" y="156" font-size="7" fill="#62626a">Send a prompt, or type / for commands…</text>
+        <circle cx="296" cy="164" r="6" fill="#0071e3"/>
+      </svg>
+    </div>
+    <div class="body">
+      <h2><img src="assets/rpi-logo.png" width="26" height="26" alt=""> rpi Web <span class="tag">v0.2.5-preview</span></h2>
+      <p>浏览器里的工作区：项目侧栏、会话流、折叠的工具过程行、底部用量读数。手机访问时自动切换成移动端布局（抽屉侧栏 + 会话切换器）。</p>
+      <div class="meta"><span>🖥 桌面布局</span><span>📱 手机布局</span><span>浅色 / 深色</span></div>
+      <div class="cta"><span class="muted" style="font-size:12px">响应式，窄屏即手机版</span><span class="go">进入 Web 演示 →</span></div>
+    </div>
+  </a>
+
+  <a class="card work" href="workrpi/index.html">
+    <div class="preview" aria-hidden="true">
+      <svg viewBox="0 0 320 190" preserveAspectRatio="xMidYMid slice" font-family="-apple-system,Segoe UI,PingFang SC,sans-serif">
+        <rect width="320" height="190" fill="#fff"/>
+        <rect width="24" height="190" fill="#f0f0f0"/><rect x="24" width="62" height="190" fill="#fafafa"/>
+        <line x1="86" y1="0" x2="86" y2="190" stroke="#e3e3e3"/><line x1="236" y1="0" x2="236" y2="190" stroke="#e3e3e3"/>
+        <rect x="6" y="6" width="12" height="12" rx="3" fill="none" stroke="#666"/><rect x="6" y="26" width="12" height="12" rx="3" fill="none" stroke="#666"/>
+        <text x="96" y="14" font-size="7" fill="#6b6b6b">打磨工作台界面</text>
+        <circle cx="30" cy="13" r="5" fill="none" stroke="#1f1f1f" stroke-width="1.4"/><text x="38" y="16" font-size="8" font-weight="600" fill="#1f1f1f">rpi</text>
+        <rect x="28" y="27" width="54" height="14" rx="3" fill="#fff" stroke="#d8d8d8"/><text x="40" y="37" font-size="6.5" fill="#1f1f1f">新建对话</text>
+        <text x="30" y="54" font-size="6" fill="#6b6b6b">项目</text>
+        <rect x="28" y="60" width="54" height="13" rx="3" fill="#eaeaea"/><text x="38" y="69" font-size="6.5" fill="#1f1f1f">打磨工作台界面</text>
+        <rect x="140" y="40" width="88" height="16" rx="8" fill="#f2f2f2"/><text x="148" y="50" font-size="6.5" fill="#1f1f1f">沿用黑白灰风格梳理排版</text>
+        <rect x="96" y="64" width="132" height="14" rx="3" fill="#fff" stroke="#e3e3e3"/><text x="102" y="73" font-size="6.5" fill="#666">⌄ ⊡ 读取 3 个文件 · 运行 1 条命令</text>
+        <text x="96" y="92" font-size="9" font-weight="600" fill="#1f1f1f">统一工作台的视觉层级</text>
+        <rect x="96" y="150" width="132" height="30" rx="10" fill="#fff" stroke="#d8d8d8"/><text x="104" y="164" font-size="6.5" fill="#666">发送消息，或输入 / 查看命令</text>
+        <text x="244" y="14" font-size="7" font-weight="600" fill="#1f1f1f">工作树变更</text><text x="244" y="34" font-size="6" fill="#666">theme.rs</text><text x="244" y="46" font-size="6" fill="#666">shell.rs</text>
+        <rect x="244" y="56" width="70" height="70" rx="4" fill="#f2f2f2"/>
+        <rect x="244" y="86" width="70" height="7" fill="#fff0f0"/><rect x="244" y="100" width="70" height="14" fill="#edf8ef"/>
+      </svg>
+    </div>
+    <div class="body">
+      <h2><img src="assets/rpi-256.png" width="26" height="26" alt=""> WorkrPi <span class="tag">v0.1.71</span></h2>
+      <p>桌面工作台与手机 App。左侧图标栏、项目/会话树、720px 阅读列、右侧「变更」审查面板；手机版是抽屉导航 + 两行标题栏。</p>
+      <div class="meta"><span>🖥 桌面版</span><span>📱 移动版</span><span>5 套主题</span></div>
+      <div class="cta"><span class="muted" style="font-size:12px">页内一键切换桌面 / 手机</span><span class="go">进入 WorkrPi 演示 →</span></div>
+    </div>
+  </a>
+</section>
+
+<div class="how">
+  <div><strong>1. 选一个演示脚本</strong><span>每个界面都内置了若干条真实场景（排查 bug、重构、审阅变更）。在输入框里挑一条，或直接按回车播放默认脚本。</span></div>
+  <div><strong>2. 看它一步步走完</strong><span>你的消息先出现，然后是思考、工具调用、命令输出、最终回复。节奏和真实运行一致，可随时 Esc / 停止中断。</span></div>
+  <div><strong>3. 随便操作</span><span>斜杠命令、模型切换、主题切换、展开工具详情、侧栏切换 —— 都能点。刷新即重置，不会留下任何东西。</span></div>
+</div>
+
+<p class="note"><b>关于这个演示：</b>所有对话内容都是预先写好的占位脚本，不连接任何模型或服务；页面里出现的项目名、路径、数值均为示例数据。三个界面的布局、配色、字号、间距、文案均取自对应版本的源码（rpi-tui 0.24.4 · rpi-web 0.2.5-preview · WorkrPi 0.1.71），未做美化改动。</p>
+
+<footer>
+  <span>rpi UI 演示 · 静态网页 · 无后端</span>
+  <span>
+    <a href="https://github.com/bigfish1913/pi-rust" target="_blank" rel="noopener">pi-rust</a> ·
+    <a href="https://github.com/pi-rust/rpi-extension" target="_blank" rel="noopener">rpi-extension</a> ·
+    <a href="https://github.com/pi-rust/rpi-work" target="_blank" rel="noopener">WorkrPi</a>
+  </span>
+</footer>
+
+<script>
+(()=>{const k='rpi-demo-theme',r=document.documentElement;const saved=localStorage.getItem(k);if(saved)r.dataset.theme=saved;else if(matchMedia('(prefers-color-scheme: dark)').matches)r.dataset.theme='dark';
+document.getElementById('theme').onclick=()=>{r.dataset.theme=r.dataset.theme==='dark'?'':'dark';localStorage.setItem(k,r.dataset.theme||'light')};})();
+</script>
+</body>
+</html>

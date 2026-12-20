@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="theme-color" content="#f5f5f7">
+<title>rpi — Workspace（演示）</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/lucide.css">
+<link rel="stylesheet" href="web.css">
+</head>
+<body>
+<div id="root"></div>
+
+<div class="demo-bar" id="demoBar">
+  <span>▶ 演示脚本</span>
+  <select id="script">
+    <option value="debug">排查登录失败</option>
+    <option value="review">审阅变更</option>
+    <option value="toolproc">多工具过程（Tool process）</option>
+  </select>
+  <button class="primary" id="play">播放</button>
+  <span class="sp"></span>
+  <span><kbd>/</kbd> 命令</span>
+  <span><kbd>Ctrl</kbd><kbd>K</kbd> 搜索</span>
+  <span id="hint">宽窄窗口自动切换桌面 / 手机布局</span>
+</div>
+
+<script src="web.js"></script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN" data-mode="light" data-scheme="codex">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>WorkrPi 演示 — v0.1.71</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="workrpi.css">
+</head>
+<body>
+<div id="root"></div>
+<div class="demo-bar" id="demoBar">
+  <span class="seg" id="deviceSeg"><button data-dev="desktop" class="on">🖥 桌面版</button><button data-dev="mobile">📱 移动版</button></span>
+  <span>▶ 演示脚本</span>
+  <select id="script">
+    <option value="polish">打磨工作台界面（读取 + 命令 + 回复）</option>
+    <option value="review">审阅变更（diff 面板）</option>
+    <option value="collab">协同：连接手机节点</option>
+  </select>
+  <button class="primary" id="play">播放</button>
+  <span class="sp"></span>
+  <span class="seg" id="modeSeg"><button data-mode="light" class="on">☀ 浅色</button><button data-mode="dark">☾ 深色</button></span>
+  <select id="scheme"><option value="codex">Codex 黑白</option><option value="paper">纸与苔绿</option><option value="ocean">海湾蓝</option><option value="graphite">石墨紫</option><option value="reddit">Reddit 橙</option></select>
+  <a href="#" id="back">← 返回入口</a>
+</div>
+<script src="workrpi.js"></script>
+</body>
+</html>

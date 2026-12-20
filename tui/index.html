@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>rpi TUI 演示 — v0.24.4</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="tui.css">
+</head>
+<body>
+<div class="titlebar">
+  <div class="tb-left">
+    <span class="tb-dots"><i></i><i></i><i></i></span>
+    <span class="tb-title">rpi — ~/demo-project — 110×34</span>
+  </div>
+  <div class="tb-right">
+    <span class="tb-btn" data-tbm="new">新会话</span>
+    <span class="tb-btn" data-tbm="theme">主题</span>
+    <span class="tb-btn" data-tbm="help">帮助</span>
+  </div>
+</div>
+
+<div class="terminal">
+  <div class="screen" id="screen">
+    <div class="buffer" id="buffer"></div>
+    <div class="dock" id="dock"></div>
+    <div class="footer" id="footer"></div>
+  </div>
+</div>
+
+<div class="demo-bar">
+  <span class="l">▶ 演示脚本</span>
+  <select id="script">
+    <option value="debug">排查登录失败（bash / read / edit）</option>
+    <option value="refactor">重构工具模块（多文件编辑）</option>
+    <option value="review">审阅变更（git diff + 任务列表）</option>
+    <option value="skill">调用技能（skill 框）</option>
+  </select>
+  <button class="primary" id="play">播放</button>
+  <span class="sp"></span>
+  <span class="hide-sm"><kbd>/</kbd> 命令</span>
+  <span class="hide-sm"><kbd>Tab</kbd> 补全</span>
+  <span class="hide-sm"><kbd>Esc</kbd> 中止</span>
+  <span class="hide-sm"><kbd>Ctrl</kbd>+<kbd>O</kbd> 展开工具</span>
+  <span>在下方输入框直接打字也可以</span>
+</div>
+
+<script src="tui.js"></script>
+</body>
+</html>
