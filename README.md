@@ -2,7 +2,7 @@
 
 在安装之前，先在浏览器里 1:1 体验 rpi 的三个官方界面。纯静态网页，没有后端，不调用模型，不发送任何数据 —— 所有对话都是按脚本播放的占位内容。
 
-**在线地址：** https://<owner>.github.io/rpi-ui-demo/
+**在线地址：** https://davidhinton-xcpc.github.io/rpi-ui-demo/
 
 ## 三个界面
 
