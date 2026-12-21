@@ -12,6 +12,10 @@
   --radius:18px;
 }
 :root[data-theme="dark"]{--bg:#161618;--card:#1c1c1e;--text:#f2f2f4;--muted:#aeafb8;--line:#3a3a3e;--blue:#3093ff;--blue-text:#74b6ff;--soft:#252527;--hover:#38383c;color-scheme:dark}
+.langs{display:flex;align-items:center;gap:0;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:2px}
+.langs button{border:0;background:transparent;color:var(--muted);font-size:12px;padding:5px 9px;border-radius:8px;line-height:1}
+.langs button.on{background:var(--blue);color:#fff}
+.topacts{display:flex;align-items:center;gap:8px}
 *{box-sizing:border-box}
 html{-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;min-height:100dvh}
@@ -57,7 +61,10 @@ footer a{color:var(--muted)}
 <body>
 <div class="top">
   <div class="brand"><img src="assets/rpi-logo.png" alt=""> rpi <small>UI 演示</small></div>
-  <button class="theme" id="theme" aria-label="切换明暗"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+  <div class="topacts">
+    <div class="langs" id="langs"><button data-lang="zh" class="on">中文</button><button data-lang="en">EN</button></div>
+    <button class="theme" id="theme" aria-label="切换明暗"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+  </div>
 </div>
 
 <section class="hero">
@@ -183,7 +190,33 @@ footer a{color:var(--muted)}
 
 <script>
 (()=>{const k='rpi-demo-theme',r=document.documentElement;const saved=localStorage.getItem(k);if(saved)r.dataset.theme=saved;else if(matchMedia('(prefers-color-scheme: dark)').matches)r.dataset.theme='dark';
-document.getElementById('theme').onclick=()=>{r.dataset.theme=r.dataset.theme==='dark'?'':'dark';localStorage.setItem(k,r.dataset.theme||'light')};})();
+document.getElementById('theme').onclick=()=>{r.dataset.theme=r.dataset.theme==='dark'?'':'dark';localStorage.setItem(k,r.dataset.theme||'light')};
+const L={
+'UI 演示':'UI Demo','安装之前，先试一试。':'Try it before you install.',
+'rpi 的三个官方界面都按最新版本 1:1 复刻成了网页。按脚本播放，不调用模型，不发送任何数据 —— 随便点、随便输，感受真实的操作节奏。':'All three official rpi interfaces are recreated 1:1 on the web at their latest versions. Scripted playback, no model calls, no data sent — click and type freely to feel the real workflow.',
+'终端 TUI':'Terminal TUI','在终端里运行的 rpi。齿轮字标欢迎页、带背景的工具面板、两行 footer、斜杠命令和补全菜单，全部按真实渲染逻辑复刻。':'rpi in the terminal. Gear-lockup welcome, tinted tool panels, two-line footer, slash commands and completion — all reproduced from the real rendering logic.',
+'⌨ 键盘驱动':'⌨ Keyboard driven','43 条斜杠命令':'43 slash commands','3 套主题':'3 themes','桌面浏览器打开':'Open in a desktop browser','进入 TUI 演示 →':'Open the TUI demo →',
+'浏览器里的工作区：项目侧栏、会话流、折叠的工具过程行、底部用量读数。手机访问时自动切换成移动端布局（抽屉侧栏 + 会话切换器）。':'The workspace in your browser: project sidebar, conversation stream, collapsible tool rows, usage readout. On phones it switches to the mobile layout (drawer + session switcher).',
+'🖥 桌面布局':'🖥 Desktop layout','📱 手机布局':'📱 Mobile layout','浅色 / 深色':'Light / dark','响应式，窄屏即手机版':'Responsive — narrow screens show the mobile layout','进入 Web 演示 →':'Open the Web demo →',
+'桌面工作台与手机 App。左侧图标栏、项目/会话树、720px 阅读列、右侧「变更」审查面板；手机版是抽屉导航 + 两行标题栏。':'Desktop workbench and mobile app. Icon rail, project/session tree, 720px reading column, right-side changes inspector; the phone layout uses a drawer and two-line title bar.',
+'🖥 桌面版':'🖥 Desktop','📱 移动版':'📱 Mobile','5 套主题':'5 themes','页内一键切换桌面 / 手机':'Switch desktop / mobile inside the page','进入 WorkrPi 演示 →':'Open the WorkrPi demo →',
+'1. 选一个演示脚本':'1. Pick a demo script','每个界面都内置了若干条真实场景（排查 bug、重构、审阅变更）。在输入框里挑一条，或直接按回车播放默认脚本。':'Each page ships realistic scenarios (debug, refactor, review). Pick one in the input or press Enter to play the default.',
+'2. 看它一步步走完':'2. Watch it play out','你的消息先出现，然后是思考、工具调用、命令输出、最终回复。节奏和真实运行一致，可随时 Esc / 停止中断。':'Your message appears first, then thinking, tool calls, command output, and the final reply. The pacing matches a real run; press Esc / Stop any time.',
+'3. 随便操作':'3. Click anything','斜杠命令、模型切换、主题切换、展开工具详情、侧栏切换 —— 都能点。刷新即重置，不会留下任何东西。':'Slash commands, model and theme switching, tool details, sidebar switching — all interactive. Refresh resets everything.',
+'关于这个演示：':'About this demo:','所有对话内容都是预先写好的占位脚本，不连接任何模型或服务；页面里出现的项目名、路径、数值均为示例数据。三个界面的布局、配色、字号、间距、文案均取自对应版本的源码（rpi-tui 0.24.5-preview · rpi-web 0.2.5-preview · WorkrPi 0.1.71），未做美化改动。':'All conversations are prewritten placeholder scripts; no model or service is contacted, and every project, path and number is sample data. Layout, colours, type, spacing and copy come from the source of each version (rpi-tui 0.24.5-preview, rpi-web 0.2.5-preview, WorkrPi 0.1.71) without visual changes.',
+'rpi UI 演示 · 静态网页 · 无后端':'rpi UI Demo · static pages · no backend'
+};
+const lang=localStorage.getItem('rpi-demo-lang')||'zh';
+const R={};for(const [k,v] of Object.entries(L))R[v]=k;
+function apply(l){document.documentElement.lang=l==='zh'?'zh-CN':'en';document.querySelectorAll('#langs button').forEach(b=>b.classList.toggle('on',b.dataset.lang===l));
+ document.querySelectorAll('body *').forEach(el=>{if(el.closest('svg')||el.closest('#langs')||el.classList.contains('note'))return;const t=el.textContent.trim();if(el.childNodes.length===1&&el.firstChild.nodeType===3){const v=(l==='en'?L[t]:R[t]);if(v)el.textContent=v;}});
+ const n=document.querySelector('.note');if(n)n.innerHTML='<b>'+(l==='zh'?'关于这个演示：':'About this demo:')+'</b> '+(l==='zh'?n.dataset.zh:n.dataset.en||'');
+}
+document.querySelector('.note').dataset.zh=document.querySelector('.note').innerHTML.replace(/^<b>.*?<\/b>\s*/,'');
+document.querySelector('.note').dataset.en=L['所有对话内容都是预先写好的占位脚本，不连接任何模型或服务；页面里出现的项目名、路径、数值均为示例数据。三个界面的布局、配色、字号、间距、文案均取自对应版本的源码（rpi-tui 0.24.5-preview · rpi-web 0.2.5-preview · WorkrPi 0.1.71），未做美化改动。'];
+apply(lang);
+document.querySelectorAll('#langs button').forEach(b=>b.onclick=()=>{localStorage.setItem('rpi-demo-lang',b.dataset.lang);location.reload()});
+})();
 </script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 # rpi UI 演示
 
-在安装之前，先在浏览器里 1:1 体验 rpi 的三个官方界面。纯静态网页，没有后端，不调用模型，不发送任何数据 —— 所有对话都是按脚本播放的占位内容。
+在安装之前，先在浏览器里 1:1 体验 rpi 的三个官方界面。纯静态网页，没有后端，不调用模型，不发送任何数据 —— 所有对话都是按脚本播放的占位内容。入口页、TUI 与 WorkrPi 提供中英切换；rpi Web 使用原版前端自带的中英语言设置。
 
 **在线地址：** https://davidhinton-xcpc.github.io/rpi-ui-demo/
 
@@ -29,6 +29,7 @@
 node tools/verify-tui.mjs      # 42 项：键位、斜杠命令、补全弹窗、面板、主题、播放
 node tools/verify-web.mjs      # 47 项：登录、会话点击、工具组、模型/思考、设置、移动端、登出
 node tools/verify-workrpi.mjs  # 42 项：几何/配色 token、会话切换、播放、检查器、配置菜单、移动端
+node tools/verify-i18n.mjs     # 6 项：入口页 / TUI / WorkrPi 的中英切换与持久化
 ```
 
 脚本默认访问本地静态服务（`python3 -m http.server 8766 --directory ~/demo-bench/serve`，其中 `rpi-ui-demo` 指向本仓库）。`tools/gen-*.mjs` 与 `tools/build-web.mjs` 用来从上游源码重新生成 tokens / 前端。
@@ -38,11 +39,11 @@ node tools/verify-workrpi.mjs  # 42 项：几何/配色 token、会话切换、�
 直接用任意静态文件服务器托管根目录即可（GitHub Pages / `python3 -m http.server` / `npx serve`）。没有构建步骤，没有依赖。
 
 ```
-index.html          入口合集
-assets/             品牌 logo、lucide 图标字体
-tui/                终端 TUI 复刻
+index.html          入口合集（中英切换）
+assets/             品牌 logo、lucide 图标字体、共享语言状态
+tui/                终端 TUI 复刻（中英切换）
 web/                rpi Web（原版前端 + Service Worker 占位 API，响应式：桌面 + 手机）
-workrpi/            WorkrPi（桌面 + 移动版切换）
+workrpi/            WorkrPi（桌面 + 移动版 + 中英切换）
 tools/              生成脚本 + 三套交互回归脚本
 ```
 
@@ -50,3 +51,10 @@ tools/              生成脚本 + 三套交互回归脚本
 
 - 页面里出现的项目名、路径、提交号、用量数字都是示例数据（`demo-api` / `demo-docs` / `sample/*`）。
 - 这是独立的演示项目，不属于 rpi 上游仓库；界面版权归 rpi / pi-rust / WorkrPi 各自的作者。
+
+## 性能与加载
+
+- 首次进入 rpi Web 不再强制 reload：Service Worker 接管后直接启动应用，并显示加载进度条。
+- TUI / WorkrPi 的脚本播放改为预计算流式片段并按 `requestAnimationFrame` 更新，避免逐帧重复解析整段 markdown 和强制重排。
+- 图标字体改为 `font-display: swap`，WorkrPi 预加载 `lucide.woff2`。
+- 本地实测：TUI 页面 load 约 37ms，WorkrPi 约 47ms，Web 约 88ms；完整脚本播放分别约 11.0s / 5.2s / 1.8s（演示节奏本身占主要时长）。

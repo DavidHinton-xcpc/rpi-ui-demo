@@ -23,6 +23,8 @@
     customLabel: 'fg-custom-label', diffAdd: 'fg-diff-add', diffRemove: 'fg-diff-remove', diffCtx: 'fg-diff-ctx',
   };
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const zh = () => window.rpiDemoLang ? window.rpiDemoLang() === 'zh' : true;
+  const tr = (cn, en) => (zh() ? cn : en);
   const span = (cls, text, extra = '') => cls ? `<span class="${cls}${extra ? ' ' + extra : ''}">${esc(text)}</span>` : esc(text);
   // Mini markdown → spans: **b**, *i*, `code`, [t](u), headings, lists, ``` blocks
   function mdInline(s) {
@@ -117,11 +119,11 @@
   function welcome() {
     for (const l of lockup()) push(l);
     push(span('fg-muted', 'interactive TUI · library-first agent runtime'));
-    push(span('fg-dim', 'Enter send · Shift+Enter newline · Ctrl+C clear · Esc abort · /help'));
+    push(span('fg-dim', tr('Enter 发送 · Shift+Enter 换行 · Ctrl+C 清空 · Esc 中止 · /help', 'Enter send · Shift+Enter newline · Ctrl+C clear · Esc abort · /help')));
     push(' ' + span('fg-accent', `Context (${INVENTORY.files.length})`));
     for (const f of INVENTORY.files) push(span('fg-dim', '  ' + f));
-    push(listing('Tools', INVENTORY.tools));
-    push(listing('Skills', INVENTORY.skills));
+    push(listing(tr('工具', 'Tools'), INVENTORY.tools));
+    push(listing(tr('技能', 'Skills'), INVENTORY.skills));
     push(span('fg-hr', '─'.repeat(110)), 'hr');
   }
 
@@ -248,7 +250,7 @@
     const ctxCls = pct > 90 ? 'fg-error' : pct > 70 ? 'fg-warning' : 'fg-muted';
     const ctxReadout = span(ctxCls, `${pct.toFixed(1)}%`) + '/' + fmtTokens(SESSION.window) + ' (auto)';
     if (left) left += ' ' + ctxReadout; else left = ctxReadout;
-    if (state.running) left += ' ' + span('fg-accent', 'Working…');
+    if (state.running) left += ' ' + span('fg-accent', tr('工作中…', 'Working…'));
     // Line 1 (render_context): home-relative cwd (branch) • session, all dimmed.
     footer.innerHTML = `<div class="frow fg-dim">${esc(SESSION.cwd)} (${esc(SESSION.branch)}) • ${esc(SESSION.name)}</div>
       <div class="frow">${left}<span class="fright fg-dim">${esc(state.model)} • ${esc(state.thinking)}</span></div>`;
@@ -417,7 +419,14 @@
         // stream the reply in chunks for a realistic cadence
         const full = a.innerHTML; a.innerHTML = '';
         const chunks = full.split(/(?=<div)/).filter(Boolean);
-        for (const c of chunks) { a.innerHTML += c; usage.output += 64; renderFooter(); scrollEnd(); pinEditor(); await sleep(160); if (playing !== token) return; }
+        let html = '';
+        for (const c of chunks) {
+          if (playing !== token) return;
+          html += c; a.innerHTML = html; usage.output += 64;
+          renderFooter(); scrollEnd(); pinEditor();
+          await new Promise((r) => requestAnimationFrame(() => r()));
+          await sleep(120);
+        }
         usage.ctxTokens += 2400; usage.cost += 0.0082; usage.hit = 94.6;
       }
     }
@@ -576,15 +585,42 @@
   }
 
   // ---------- Demo bar wiring ----------
-  $('#play').onclick = () => { if (playing) { playing = null; setEditorWorking(false); $('#play').textContent = '播放'; return; } $('#play').textContent = '停止'; playScript($('#script').value).finally(() => { $('#play').textContent = '播放'; }); };
+  $('#play').onclick = () => { if (playing) { playing = null; setEditorWorking(false); $('#play').textContent = tr('播放', 'Play'); return; } $('#play').textContent = tr('停止', 'Stop'); playScript($('#script').value).finally(() => { $('#play').textContent = tr('播放', 'Play'); }); };
   $('#script').onchange = () => { newSession(); };
   const THEMES = ['dark', 'light', 'monochrome'];
   function setTheme(t) { document.documentElement.dataset.theme = t; localStorage.setItem('rpi-demo-tui-theme', t); }
   setTheme(THEMES.includes(localStorage.getItem('rpi-demo-tui-theme')) ? localStorage.getItem('rpi-demo-tui-theme') : 'dark');
-  document.querySelectorAll('.tb-btn').forEach((b) => b.onclick = () => { const m = b.dataset.tbm; if (m === 'new') newSession(); if (m === 'theme') { const cur = document.documentElement.dataset.theme || 'dark'; setTheme(THEMES[(THEMES.indexOf(cur) + 1) % THEMES.length]); } if (m === 'help') { push(span('fg-accent', '/hotkeys')); showHotkeys(); } });
+  function applyLang() {
+    const l = zh() ? 'zh' : 'en';
+    $('#langBtn').textContent = l === 'zh' ? 'EN' : '中文';
+    $('#newBtn').textContent = tr('新会话', 'New session');
+    $('#themeBtn').textContent = tr('主题', 'Theme');
+    $('#helpBtn').textContent = tr('帮助', 'Help');
+    $('#loadingText').textContent = tr('正在加载演示…', 'Loading demo…');
+    document.querySelector('.demo-bar .l').textContent = tr('▶ 演示脚本', '▶ Demo script');
+    document.querySelectorAll('.demo-bar .hide-sm, .demo-bar > span:last-child').forEach((el) => {
+      const t = el.textContent.trim();
+      if (t.includes('命令')) el.textContent = tr('/ 命令', '/ commands');
+      if (t.includes('补全')) el.textContent = tr('Tab 补全', 'Tab complete');
+      if (t.includes('中止')) el.textContent = tr('Esc 中止', 'Esc abort');
+      if (t.includes('展开')) el.textContent = tr('Ctrl+O 展开工具', 'Ctrl+O expand tools');
+      if (t.includes('下方输入框')) el.textContent = tr('在下方输入框直接打字也可以', 'You can also type in the input below');
+    });
+    $('#play').textContent = playing ? tr('停止', 'Stop') : tr('播放', 'Play');
+    const opts = {
+      debug: tr('排查登录失败（bash / read / edit）', 'Debug login failures (bash / read / edit)'),
+      refactor: tr('重构工具模块（多文件编辑）', 'Refactor the tool module (multi-file edit)'),
+      review: tr('审阅变更（git diff + 任务列表）', 'Review changes (git diff + todo list)'),
+      skill: tr('调用技能（skill 框）', 'Run a skill (skill box)'),
+    };
+    document.querySelectorAll('#script option').forEach((o) => { if (opts[o.value]) o.textContent = opts[o.value]; });
+  }
+  document.querySelectorAll('.tb-btn').forEach((b) => b.onclick = () => { const m = b.dataset.tbm; if (m === 'new') newSession(); if (m === 'theme') { const cur = document.documentElement.dataset.theme || 'dark'; setTheme(THEMES[(THEMES.indexOf(cur) + 1) % THEMES.length]); } if (m === 'help') { push(span('fg-accent', '/hotkeys')); showHotkeys(); } if (m === 'lang') window.rpiDemoSetLang(zh() ? 'en' : 'zh'); });
 
   // ---------- Boot ----------
+  applyLang();
   newSession();
+  requestAnimationFrame(() => { const l = $('#loading'); if (l) l.remove(); });
   editor.textEl && editor.textEl.focus();
   window.addEventListener('resize', () => scrollEnd());
 })();

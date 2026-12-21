@@ -11,7 +11,7 @@
     device: localStorage.getItem('rpi-demo-wp-device') || (matchMedia('(max-width: 767px)').matches ? 'mobile' : 'desktop'),
     mode: localStorage.getItem('rpi-demo-wp-mode') || 'light',
     scheme: localStorage.getItem('rpi-demo-wp-scheme') || 'codex',
-    lang: localStorage.getItem('rpi-demo-wp-lang') || 'zh',
+    lang: localStorage.getItem('rpi-demo-wp-lang') || (window.rpiDemoLang ? window.rpiDemoLang() : 'zh'),
     page: 'chat', // chat | settings
     inspector: true, inspTab: 'files', inspectorFullscreen: false,
     model: 'sample/reasoner', thinking: 'high', running: false, mobileDrawer: false, cfgOpen: false,
@@ -299,6 +299,7 @@
   };
 
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const nextFrame = () => new Promise((r) => requestAnimationFrame(() => r()));
   let playing = null;
   function renderThread(reset = false) {
     const t = $('#thread'); if (!t) return;
@@ -318,9 +319,24 @@
     for (const st of s.steps) {
       if (playing !== token) return;
       if (st.t === 'group') { add(toolGroup(st.children, '', false)); await sleep(1500); if (playing !== token) return; t.lastElementChild.outerHTML = toolGroup(st.children, st.elapsed, false); usage.ctx = 38; renderFoot(); }
-      if (st.t === 'say') { const a = add(answer('')); const body = a.querySelector('.prose'); const full = md(st.md); let n = 0; const stepN = Math.max(30, Math.round(full.length / 22)); while (n < full.length) { n = Math.min(full.length, n + stepN); body.innerHTML = sliceHtml(full, n); scrollEnd(); await sleep(60); if (playing !== token) return; } body.innerHTML = full; }
+      if (st.t === 'say') { const a = add(answer('')); const body = a.querySelector('.prose'); await streamInto(body, md(st.md), token, scrollEnd); if (playing !== token) return; }
     }
     state.running = false; playing = null; refreshRunning(); renderFoot();
+  }
+  // Precompute the markdown slices once, then reveal them on animation frames.
+  // The old code reparsed the whole markdown string on every frame and forced a
+  // layout for each scroll, which made longer answers visibly stutter.
+  async function streamInto(body, full, token, scroll) {
+    const step = Math.max(64, Math.round(full.length / 18));
+    const frames = [];
+    for (let n = step; n < full.length; n += step) frames.push(sliceHtml(full, n));
+    frames.push(full);
+    for (const frame of frames) {
+      if (playing !== token) return;
+      body.innerHTML = frame;
+      scroll();
+      await nextFrame();
+    }
   }
   function sliceHtml(html, n) { const d = document.createElement('div'); d.innerHTML = html; let len = 0; const cut = (node) => { if (node.nodeType === 3) { if (len + node.textContent.length >= n) { node.textContent = node.textContent.slice(0, Math.max(0, n - len)); return true; } len += node.textContent.length; } for (const c of [...node.childNodes]) if (cut(c)) return true; return false; }; for (const c of [...d.childNodes]) if (cut(c)) break; return d.innerHTML; }
   const usage = { ctx: 0 };
@@ -406,7 +422,7 @@
     for (const st of s.steps) {
       if (playing !== token) return;
       if (st.t === 'group') { const g = add(mTool(st.label, '')); await sleep(1500); if (playing !== token) return; g.outerHTML = mTool(st.label, st.elapsed); }
-      if (st.t === 'say') { const a = add(mAnswer('')); const body = a.querySelector('.prose'); const full = md(st.md); let n = 0; const stepN = Math.max(30, Math.round(full.length / 22)); while (n < full.length) { n = Math.min(full.length, n + stepN); body.innerHTML = sliceHtml(full, n); const b = $('.mbody'); b.scrollTop = b.scrollHeight; await sleep(60); if (playing !== token) return; } body.innerHTML = full; }
+      if (st.t === 'say') { const a = add(mAnswer('')); const body = a.querySelector('.prose'); await streamInto(body, md(st.md), token, () => { const b = $('.mbody'); if (b) b.scrollTop = b.scrollHeight; }); if (playing !== token) return; }
     }
     playing = null;
   }
@@ -432,6 +448,27 @@
     document.querySelectorAll('#deviceSeg button').forEach((b) => b.classList.toggle('on', b.dataset.dev === state.device));
     document.querySelectorAll('#modeSeg button').forEach((b) => b.classList.toggle('on', b.dataset.mode === state.mode));
     if (state.device === 'desktop') desktop(); else mobile();
+    if (state.lang === 'en') {
+      document.querySelector('#deviceSeg [data-dev="desktop"]').textContent = '🖥 Desktop';
+      document.querySelector('#deviceSeg [data-dev="mobile"]').textContent = '📱 Mobile';
+      document.querySelector('#modeSeg [data-mode="light"]').textContent = '☀ Light';
+      document.querySelector('#modeSeg [data-mode="dark"]').textContent = '☾ Dark';
+      document.querySelector('#demoBar > span:not(.seg)').textContent = '▶ Demo script';
+      document.querySelector('#play').textContent = 'Play';
+      document.querySelector('#back').textContent = '← Back to index';
+      document.querySelector('#langBtn').textContent = '中文';
+      const scriptOpts = {
+        login: 'Investigate login failures (read + command + fix)',
+        review: 'Review working tree changes (command + reply)',
+        refactor: 'Simplify the retry helper (edit + test)',
+      };
+      const schemeOpts = {
+        codex: 'Codex black & white', paper: 'Paper & moss', ocean: 'Bay blue',
+        graphite: 'Graphite purple', reddit: 'Reddit orange',
+      };
+      document.querySelectorAll('#script option').forEach((o) => { if (scriptOpts[o.value]) o.textContent = scriptOpts[o.value]; });
+      document.querySelectorAll('#scheme option').forEach((o) => { if (schemeOpts[o.value]) o.textContent = schemeOpts[o.value]; });
+    }
   }
   document.querySelectorAll('#deviceSeg button').forEach((b) => b.onclick = () => { state.device = b.dataset.dev; localStorage.setItem('rpi-demo-wp-device', state.device); playing = null; render(); });
   document.querySelectorAll('#modeSeg button').forEach((b) => b.onclick = () => { state.mode = b.dataset.mode; localStorage.setItem('rpi-demo-wp-mode', state.mode); applyMode(); render(); });
@@ -439,5 +476,8 @@
   $('#play').onclick = () => { if (playing) { playing = null; state.running = false; refreshRunning(); return; } (state.device === 'desktop' ? playDesktop : playMobile)($('#script').value); };
   $('#script').onchange = () => { playing = null; const node = NAV[0].children[0].children.find((n) => n.script === $('#script').value); if (node) state.activeSession = node.id; render(); };
   $('#back').onclick = () => (location.href = '../index.html');
+  $('#langBtn').onclick = () => { localStorage.removeItem('rpi-demo-wp-lang'); window.rpiDemoSetLang(zh() ? 'en' : 'zh'); };
+  const overlay = document.createElement('div'); overlay.className = 'wpload'; overlay.innerHTML = `<div><b>WorkrPi</b><span>${tr('正在加载演示…', 'Loading demo…')}</span><i></i></div>`; document.body.appendChild(overlay);
   render();
+  requestAnimationFrame(() => requestAnimationFrame(() => overlay.remove()));
 })();

@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>WorkrPi 演示 — v0.1.71</title>
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="preload" href="../assets/lucide.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="workrpi.css">
 </head>
 <body>
@@ -21,8 +22,10 @@
   <span class="sp"></span>
   <span class="seg" id="modeSeg"><button data-mode="light" class="on">☀ 浅色</button><button data-mode="dark">☾ 深色</button></span>
   <select id="scheme"><option value="codex">Codex 黑白</option><option value="paper">纸与苔绿</option><option value="ocean">海湾蓝</option><option value="graphite">石墨紫</option><option value="reddit">Reddit 橙</option></select>
+  <button id="langBtn" title="中文 / English">EN</button>
   <a href="#" id="back">← 返回入口</a>
 </div>
+<script src="../assets/i18n.js"></script>
 <script src="workrpi.js"></script>
 </body>
 </html>

@@ -12,7 +12,7 @@ let page = await ctx.newPage();
 const errors = []; const api = []; // page is reassigned for the mobile pass
 const watch = (p) => {
   p.on('pageerror', e => errors.push('pageerror: ' + e.message.slice(0, 160)));
-  p.on('console', m => { if (m.type() === 'error') errors.push(m.text().slice(0, 160)); });
+  p.on('console', m => { if (m.type() === 'error' && !/\/favicon\.ico/.test(m.location()?.url || '')) errors.push(m.text().slice(0, 160)); });
   p.on('response', r => { const u = r.url(); if (u.includes('/api/v1/')) api.push(r.request().method() + ' ' + u.replace(/.*\/api\/v1/, '') + ' ' + r.status()); });
 };
 watch(page);

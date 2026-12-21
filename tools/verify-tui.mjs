@@ -22,7 +22,7 @@ const flat = async (sel) => (await page.locator(sel).innerText()).replace(/\s+/g
 const has = async (needle) => (await text()).replace(/\s+/g, ' ').includes(needle.replace(/\s+/g, ' '));
 const FOOTER_MODELS = ['(sample-provider) reasoner', '(sample-provider) reasoner-mini', '(sample-provider) fast'];
 
-await page.goto(base, { waitUntil: 'load' }); await page.waitForTimeout(1200);
+await page.goto(base, { waitUntil: 'load' }); await page.evaluate(() => { localStorage.setItem('rpi-demo-lang', 'en'); localStorage.removeItem('rpi-demo-wp-lang'); }); await page.reload({ waitUntil: 'load' }); await page.waitForTimeout(1200);
 await check('welcome: 8-row brand lockup + tagline + inventory', async () => (await page.locator('#buffer .pl').evaluateAll((els) => els.slice(0, 8).every((e) => /[▄▀█]/.test(e.textContent)))) && (await has('interactive TUI · library-first agent runtime')) && (await has('Context (1)')) && (await has('Tools (6) read · bash · edit · write · docs · durable')) && (await has('Skills (0) none')));
 await check('welcome: no personal data (models, skills, providers)', async () => { const t = await text(); return !/zcode|glm-|workbuddy|hy4|deepseek|pi-rust-pr|syncthing|draftmux|playwright/i.test(t); });
 await check('footer: cwd (branch) • session on line 1, context + model on line 2', async () => { const t = await flat('#footer'); return /~\/demo-project \(main\) • demo-session 0\.0% \/1\.0M \(auto\) \(sample-provider\) reasoner • medium/.test(t); });

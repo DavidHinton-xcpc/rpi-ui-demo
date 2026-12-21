@@ -81,4 +81,11 @@ body{font-family:"DejaVu Sans Mono","Noto Sans Mono","SFMono-Regular",Menlo,Cons
 /* completion.rs: popup rows sit in the editor dock, above the editor */
 #slash-popup{padding:0 6px 2px;white-space:pre;font:inherit}
 #slash-popup .srow{display:block;overflow:hidden;text-overflow:ellipsis}
-\n.thinking-row.hidden{display:none}\n
+\n.thinking-row.hidden{display:none}\n/* first-load progress overlay; removed as soon as the first frame is rendered */
+.loading{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:var(--t-bg);color:var(--t-muted)}
+.loading-card{width:min(320px,80%);display:flex;flex-direction:column;gap:10px;font-size:12px}
+.loading-card b{color:var(--t-accent);font-weight:600}
+.loading-track{height:3px;background:var(--t-chrome);border-radius:2px;overflow:hidden}
+.loading-track i{display:block;height:100%;width:35%;border-radius:2px;background:var(--t-accent);animation:rpi-load 1.1s ease-in-out infinite}
+@keyframes rpi-load{0%{transform:translateX(-100%)}100%{transform:translateX(390%)}}
+.demo-bar .l{white-space:nowrap}

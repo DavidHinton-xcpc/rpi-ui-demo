@@ -14,14 +14,16 @@
     <span class="tb-title">rpi — ~/demo-project — 110×34</span>
   </div>
   <div class="tb-right">
-    <span class="tb-btn" data-tbm="new">新会话</span>
-    <span class="tb-btn" data-tbm="theme">主题</span>
-    <span class="tb-btn" data-tbm="help">帮助</span>
+    <span class="tb-btn" data-tbm="lang" id="langBtn">EN</span>
+    <span class="tb-btn" data-tbm="new" id="newBtn">新会话</span>
+    <span class="tb-btn" data-tbm="theme" id="themeBtn">主题</span>
+    <span class="tb-btn" data-tbm="help" id="helpBtn">帮助</span>
   </div>
 </div>
 
 <div class="terminal">
   <div class="screen" id="screen">
+    <div class="loading" id="loading"><div class="loading-card"><b>rpi TUI</b><span id="loadingText">正在加载演示…</span><div class="loading-track"><i></i></div></div></div>
     <div class="buffer" id="buffer"></div>
     <div class="dock" id="dock"></div>
     <div class="footer" id="footer"></div>
@@ -45,6 +47,7 @@
   <span>在下方输入框直接打字也可以</span>
 </div>
 
+<script src="../assets/i18n.js"></script>
 <script src="tui.js"></script>
 </body>
 </html>

@@ -74,9 +74,11 @@ function registerWorker(base) {
   if (!("serviceWorker" in navigator)) { window.__rpiSwReady = Promise.resolve(false); return; }
   // The app must not issue its first API call until this page is controlled by
   // the worker, otherwise that request reaches GitHub Pages and 404s. Register
-  // immediately (not on load); on the first visit wait for the worker to claim
-  // the page and reload once so the app boots under worker control.
+  // immediately and wait for clients.claim() to take control. Unlike the earlier
+  // version this does NOT reload the page: the first visit now boots the app as
+  // soon as the worker is ready, which removes the visible double-load stall.
   window.__rpiSwReady = (async () => {
+    document.documentElement.dataset.demoLoading = "worker";
     try {
       await navigator.serviceWorker.register(base + "/web/demo-sw.js", { scope: base + "/web/" });
       if (navigator.serviceWorker.controller) return true;
@@ -84,9 +86,9 @@ function registerWorker(base) {
         new Promise((resolve) => navigator.serviceWorker.addEventListener("controllerchange", () => resolve(true), { once: true })),
         new Promise((resolve) => setTimeout(() => resolve(false), 5000)),
       ]);
-      if (claimed) { location.reload(); return new Promise(() => {}); }
-      return false;
-    } catch { return false; }
+      document.documentElement.dataset.demoLoading = claimed ? "app" : "ready";
+      return claimed;
+    } catch { document.documentElement.dataset.demoLoading = "ready"; return false; }
   })();
 }
 
@@ -99,6 +101,11 @@ function deferEntryUntilWorkerReady(outDir) {
   const m = /<script type="module" crossorigin src="(\.\/assets\/[^"]+)"><\/script>/.exec(html);
   if (!m) throw new Error("entry module script not found in " + indexPath);
   const entry = m[1];
-  const deferred = `<script type="module">await (window.__rpiSwReady ?? Promise.resolve());await import(${JSON.stringify(entry)});</script>`;
-  writeFileSync(indexPath, html.replace(m[0], deferred));
+  const progress = `<style id="rpi-demo-loading">#rpi-demo-progress{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--demo-bg,#f5f5f7);color:#6e6e73;font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;z-index:999999}#rpi-demo-progress .box{width:min(320px,80%);display:flex;flex-direction:column;gap:12px}#rpi-demo-progress .track{height:3px;border-radius:2px;background:#d8d8dc;overflow:hidden}#rpi-demo-progress .track i{display:block;height:100%;width:35%;background:#0071e3;animation:rpi-demo-load 1.1s ease-in-out infinite}@keyframes rpi-demo-load{0%{transform:translateX(-100%)}100%{transform:translateX(390%)}}html[data-demo-loading="app"] #rpi-demo-progress .track i{width:70%}html:not([data-demo-loading]) #rpi-demo-progress{display:none}</style><div id="rpi-demo-progress"><div class="box"><b>rpi Web</b><span id="rpi-demo-progress-text">Starting demo…</span><div class="track"><i></i></div></div></div><script>window.addEventListener("message",function(e){if(e.data&&e.data.type==="rpi-demo-loaded"){var p=document.getElementById("rpi-demo-progress");if(p)p.remove();}});<\/script>`;
+  const done = `<script>window.addEventListener("load",function(){setTimeout(function(){var p=document.getElementById("rpi-demo-progress");if(p)p.remove();},400)});<\/script>`;
+  const deferred = `<script type="module">try{await (window.__rpiSwReady ?? Promise.resolve());await import(${JSON.stringify(entry)});}finally{document.documentElement.dataset.demoLoading="app";window.postMessage({type:"rpi-demo-loaded"},"*");}</script>`;
+  let out = html.replace("<head>", `<head>${progress}`);
+  out = out.replace(m[0], `<link rel="modulepreload" href="${entry}">${deferred}`);
+  out = out.replace("</body>", `${done}</body>`);
+  writeFileSync(indexPath, out);
 }
