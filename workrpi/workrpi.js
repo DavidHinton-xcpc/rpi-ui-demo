@@ -400,7 +400,7 @@
         ${RECENT.map((r) => `<div class="dleaf"><span class="tt">${esc(r.label)}</span></div>`).join('')}
         <div class="dfoot"><div class="drow">${i('settings-2', 17)}<span>${tr('设置', 'Settings')}</span></div></div>
       </aside>
-    </div>`;
+    </div></div>`;
     wireMobile();
   }
   function mobileWelcome() {

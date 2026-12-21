@@ -21,11 +21,11 @@ const check = async (name, fn) => { try { const ok = await fn(); results.push([o
 const settled = () => page.waitForTimeout(700);
 const h1 = () => page.locator('.toolbar h1').first().textContent();
 
-await page.goto(base, { waitUntil: 'load' }); await page.waitForTimeout(1500);
+await page.goto(base, { waitUntil: 'load' }); await page.evaluate(() => localStorage.setItem('rpi-web-language', 'en')); await page.reload({ waitUntil: 'load' }); await page.waitForTimeout(1500);
 // ---- login
-await check('login: wrong password is rejected and stays on the login page', async () => { await page.locator('input[type=password]').fill('nope'); await page.keyboard.press('Enter'); await page.waitForTimeout(600); return (await page.locator('.login-screen').count()) > 0 && /Unable to connect|password/i.test(await page.locator('body').innerText()); });
 await page.screenshot({ path: `${process.env.SHOTS ?? 'shots'}/v-login.png` });
-await check('login: password "demo" signs in', async () => { const inp = page.locator('input[type=password]'); await inp.fill('demo'); await page.keyboard.press('Enter'); await page.waitForTimeout(1800); return (await page.locator('.login-screen').count()) === 0 && (await h1()) === 'Look at the login flow and find bugs'; });
+await check('login: empty password is rejected', async () => { await page.locator('input[type=password]').press('Enter'); await page.waitForTimeout(600); return (await page.locator('.login-screen').count()) > 0; });
+await check('login: any character signs in (demo hint)', async () => { const inp = page.locator('input[type=password]'); await inp.fill('x'); await inp.press('Enter'); await page.waitForTimeout(1800); return (await page.locator('.login-screen').count()) === 0 && (await h1()) === 'Look at the login flow and find bugs'; });
 await page.screenshot({ path: `${process.env.SHOTS ?? 'shots'}/v-shell.png` });
 // ---- sidebar sessions
 const sessionTitles = ['Review working tree changes', 'Simplify the retry helper', 'Draft release notes for v0.4.2', 'Look at the login flow and find bugs'];
@@ -87,7 +87,7 @@ await check('theme: toggling dark applies data-theme=dark', async () => { const 
   await check('mobile: shell renders with the mobile session switcher', async () => (await page.locator('.mobile-session-switcher, [class*=mobile-session]').count()) > 0);
   await check('mobile: session switcher opens the session sheet', async () => { await page.locator('.mobile-session-switcher, [class*=mobile-session]').first().click(); await page.waitForTimeout(600); const ok = (await page.getByText('Simplify the retry helper').count()) > 0; await page.screenshot({ path: `${process.env.SHOTS ?? 'shots'}/v-mobile-sheet.png` }); return ok; });
   await check('mobile: picking a session from the sheet opens it', async () => { await page.getByText('Simplify the retry helper').first().click(); await page.waitForTimeout(1000); return /Simplify the retry helper/.test(await page.locator('body').innerText()); });
-  await check('mobile: sidebar drawer opens', async () => { const b = page.locator('button[aria-label*="menu" i], button[aria-label*="sidebar" i], .toolbar button').first(); await b.click(); await page.waitForTimeout(600); await page.screenshot({ path: `${process.env.SHOTS ?? 'shots'}/v-mobile-drawer.png` }); return (await page.getByText('Search chats').count()) > 0; });
+  await check('mobile: sidebar drawer opens', async () => { const b = page.locator('button[aria-label*="menu" i], button[aria-label*="sidebar" i], .toolbar button').first(); await b.click(); await page.waitForTimeout(600); await page.screenshot({ path: `${process.env.SHOTS ?? 'shots'}/v-mobile-drawer.png` }); return (await page.getByText('搜索会话').count()) > 0 || (await page.getByText('Search chats').count()) > 0; });
   await check('mobile: slash menu works on touch', async () => { await page.keyboard.press('Escape'); await page.locator('.composer textarea').fill('/'); await page.waitForTimeout(500); return (await page.locator('.composer-menu button, [class*=slash] button').count()) >= 5; });
   await check('mobile: dark theme applies', async () => { await page.evaluate(() => localStorage.setItem('rpi-theme', 'dark')); await page.reload({ waitUntil: 'load' }); await page.waitForTimeout(1800); await page.screenshot({ path: `${process.env.SHOTS ?? 'shots'}/v-mobile-dark.png` }); return (await page.evaluate(() => document.documentElement.dataset.theme)) === 'dark'; });
   await m.close(); page = saved;

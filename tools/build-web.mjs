@@ -13,7 +13,7 @@
 // usage: node tools/build-web.mjs [--ref rpi-web-v0.2.5-preview] [--repo <rpi-extension checkout>]
 //                               [--out web/] [--base /rpi-ui-demo]
 import { execFileSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -67,8 +67,24 @@ writeFileSync(join(frontend, "vite.demo.config.mjs"), [
 mkdirSync(OUT, { recursive: true });
 execFileSync(join(frontend, "node_modules", ".bin", "vite"), ["build", "--config", join(frontend, "vite.demo.config.mjs")], { cwd: frontend, stdio: "inherit", env: { ...process.env, NODE_PATH: join(frontend, "node_modules") } });
 writeFileSync(join(OUT, "BUILD.json"), JSON.stringify({ repository: "https://github.com/pi-rust/rpi-extension", license: "MIT", commit, ref: REF, package: PKG, version, base: BASE, builtAt: new Date().toISOString() }, null, 2) + "\n");
+replaceDemoLoginHint(OUT);
 deferEntryUntilWorkerReady(OUT);
 console.log(`built → ${OUT}`);
+
+// The demo worker accepts any non-empty password. Update the built UI copy only
+// (the upstream source is untouched) so visitors are not blocked by a password
+// they cannot know.
+function replaceDemoLoginHint(outDir) {
+  for (const name of readdirSync(join(outDir, "assets"))) {
+    if (!name.endsWith(".js")) continue;
+    const file = join(outDir, "assets", name);
+    const js = readFileSync(file, "utf8");
+    const next = js
+      .replaceAll("Enter the workspace password to continue.", "Enter any character, then press Enter to start the demo.")
+      .replaceAll("输入工作区密码后继续。", "输入任意字符后按回车，即可进入演示。");
+    if (next !== js) writeFileSync(file, next);
+  }
+}
 
 function registerWorker(base) {
   if (!("serviceWorker" in navigator)) { window.__rpiSwReady = Promise.resolve(false); return; }

@@ -40,6 +40,9 @@ await key('Escape');
 await check('completion: Esc closes the popup, keeps the draft', async () => (await page.locator('#slash-popup').count()) === 0 && (await editor().innerText()).trim() === '/th');
 await type('/the'); await key('Tab');
 await check('completion: Tab accepts the selected command', async () => (await editor().innerText()).trim() === '/theme');
+await type('/hel');
+await page.locator('#slash-popup .srow').first().click(); await page.waitForTimeout(300);
+await check('completion: clicking a row runs that command immediately', async () => (await has('📚 Available Commands')) && (await editor().innerText()).trim() === '' && (await page.locator('#slash-popup').count()) === 0);
 // ---- commands
 await type('/help'); await key('Enter'); await page.waitForTimeout(300);
 await check('/help: "📚 Available Commands" with two-column rows', async () => (await has('📚 Available Commands')) && (await has('/model — Choose a model (selector)')) && (await has('/resume-pending — Continue an interrupted run')));

@@ -122,8 +122,8 @@
     push(span('fg-dim', tr('Enter 发送 · Shift+Enter 换行 · Ctrl+C 清空 · Esc 中止 · /help', 'Enter send · Shift+Enter newline · Ctrl+C clear · Esc abort · /help')));
     push(' ' + span('fg-accent', `Context (${INVENTORY.files.length})`));
     for (const f of INVENTORY.files) push(span('fg-dim', '  ' + f));
-    push(listing(tr('工具', 'Tools'), INVENTORY.tools));
-    push(listing(tr('技能', 'Skills'), INVENTORY.skills));
+    push(listing('Tools', INVENTORY.tools));
+    push(listing('Skills', INVENTORY.skills));
     push(span('fg-hr', '─'.repeat(110)), 'hr');
   }
 
@@ -499,9 +499,19 @@
     const VISIBLE = 5, items = state.menu.items;
     const first = Math.max(0, Math.min(state.menu.sel - Math.floor(VISIBLE / 2), items.length - VISIBLE));
     popup.innerHTML = items.slice(first, first + VISIBLE).map(([name, desc], k) => {
-      const sel = first + k === state.menu.sel;
-      return `<div class="srow"><span class="${sel ? 'fg-accent' : 'fg-muted'}">${sel ? '→ ' : '  '}${esc(name)}</span> <span class="fg-muted">${esc(desc)}</span></div>`;
+      const idx = first + k, sel = idx === state.menu.sel;
+      return `<div class="srow" data-idx="${idx}" title="${esc(tr('点击执行', 'Click to run'))}"><span class="${sel ? 'fg-accent' : 'fg-muted'}">${sel ? '→ ' : '  '}${esc(name)}</span> <span class="fg-muted">${esc(desc)}</span></div>`;
     }).join('');
+    popup.querySelectorAll('.srow').forEach((row) => {
+      row.onclick = (e) => { e.preventDefault(); e.stopPropagation(); runSlashCommand(items[Number(row.dataset.idx)][0]); };
+    });
+  }
+  function runSlashCommand(name) {
+    const el = editor.textEl;
+    closeMenu();
+    el.textContent = ''; el.classList.add('empty');
+    el.focus();
+    runCommand(name);
   }
   function closeMenu() { if (!state.menu) return; state.menu = null; paintMenu(); }
   // ---------- Input handling ----------
@@ -607,6 +617,7 @@
       if (t.includes('下方输入框')) el.textContent = tr('在下方输入框直接打字也可以', 'You can also type in the input below');
     });
     $('#play').textContent = playing ? tr('停止', 'Stop') : tr('播放', 'Play');
+    $('#back').textContent = tr('← 返回入口', '← Back to index');
     const opts = {
       debug: tr('排查登录失败（bash / read / edit）', 'Debug login failures (bash / read / edit)'),
       refactor: tr('重构工具模块（多文件编辑）', 'Refactor the tool module (multi-file edit)'),

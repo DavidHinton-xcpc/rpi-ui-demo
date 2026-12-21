@@ -75,6 +75,10 @@ body{font-family:"DejaVu Sans Mono","Noto Sans Mono","SFMono-Regular",Menlo,Cons
 .demo-bar select,.demo-bar button{font:inherit;font-size:12px;padding:5px 9px;border-radius:7px;border:1px solid color-mix(in srgb,var(--t-fg) 18%,transparent);background:var(--t-bg);color:var(--t-fg)}
 .demo-bar button.primary{background:#0071e3;color:#fff;border-color:transparent}
 .demo-bar .sp{flex:1}
+.demo-bar a{color:color-mix(in srgb,var(--t-fg) 70%,transparent);text-decoration:none;font-size:12px;white-space:nowrap}
+.demo-bar a:hover{color:var(--t-accent)}
+#slash-popup .srow{cursor:pointer}
+#slash-popup .srow:hover{background:color-mix(in srgb,var(--t-accent) 14%,transparent)}
 .demo-bar kbd{font:inherit;font-size:11px;padding:1px 6px;border:1px solid color-mix(in srgb,var(--t-fg) 22%,transparent);border-bottom-width:2px;border-radius:5px;color:color-mix(in srgb,var(--t-fg) 65%,transparent)}
 @media(max-width:760px){:root{--cw:calc((100vw - 40px) / 80)}}.demo-bar .hide-sm{display:none}
 @media(max-width:760px){.demo-bar .hide-sm{display:none}}

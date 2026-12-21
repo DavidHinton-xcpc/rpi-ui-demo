@@ -234,7 +234,7 @@ function route(method, path, params, body) {
   const sid = seg[0] === "sessions" ? seg[1] : undefined;
 
   if (path === "/auth") {
-    if (method === "POST") { if (String(body?.password ?? "") === "demo") { auth.authenticated = true; log("signed in"); return json(200, auth); } log("sign-in rejected"); return json(401, { error: "Wrong password", code: "unauthorized" }); }
+    if (method === "POST") { if (String(body?.password ?? "").trim()) { auth.authenticated = true; log("signed in"); return json(200, auth); } log("sign-in rejected"); return json(401, { error: "Enter any password", code: "unauthorized" }); }
     if (method === "DELETE") { auth.authenticated = false; log("signed out"); return json(200, auth); }
     return json(200, auth);
   }

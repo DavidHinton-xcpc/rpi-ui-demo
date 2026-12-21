@@ -1,6 +1,6 @@
 # rpi UI 演示
 
-在安装之前，先在浏览器里 1:1 体验 rpi 的三个官方界面。纯静态网页，没有后端，不调用模型，不发送任何数据 —— 所有对话都是按脚本播放的占位内容。入口页、TUI 与 WorkrPi 提供中英切换；rpi Web 使用原版前端自带的中英语言设置。
+在安装之前，先在浏览器里 1:1 体验 rpi 的三个官方界面。纯静态网页，没有后端，不调用模型，不发送任何数据 —— 所有对话都是按脚本播放的占位内容。入口页、TUI 与 WorkrPi 提供中英切换；rpi Web 使用原版前端自带的中英语言设置。rpi Web 演示密码接受任意非空字符，并在登录页直接写明；TUI 斜杠候选项单击即执行。
 
 **在线地址：** https://davidhinton-xcpc.github.io/rpi-ui-demo/
 
@@ -26,7 +26,7 @@
 三套交互回归脚本（Playwright + Chrome，也用于截图比对）：
 
 ```bash
-node tools/verify-tui.mjs      # 42 项：键位、斜杠命令、补全弹窗、面板、主题、播放
+node tools/verify-tui.mjs      # 43 项：键位、斜杠命令、补全弹窗、点击候选直接执行、面板、主题、播放
 node tools/verify-web.mjs      # 47 项：登录、会话点击、工具组、模型/思考、设置、移动端、登出
 node tools/verify-workrpi.mjs  # 42 项：几何/配色 token、会话切换、播放、检查器、配置菜单、移动端
 node tools/verify-i18n.mjs     # 6 项：入口页 / TUI / WorkrPi 的中英切换与持久化

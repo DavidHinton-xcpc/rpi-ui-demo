@@ -207,7 +207,9 @@ code,pre,.mono{font-family:var(--mono)}
 /* back button */
 .back{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border:1px solid var(--chrome-line);border-radius:7px;font-size:12px;background:var(--bg)}
 /* ---------- mobile (Flutter) ---------- */
-.phone-frame{height:100dvh;display:flex;flex-direction:column;background:var(--bg)}
+.phone-stage{height:100%;display:flex;justify-content:center;align-items:stretch;background:var(--chrome-subtle)}
+.phone-frame{width:390px;max-width:100%;height:100%;display:flex;flex-direction:column;background:var(--bg);border-left:1px solid var(--chrome-line);border-right:1px solid var(--chrome-line);box-shadow:0 0 30px #00000012}
+@media(max-width:767px){.phone-stage{background:var(--bg)}.phone-frame{width:100%;border:0;box-shadow:none}}
 .mstatus{height:28px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 18px;font-size:12px;font-weight:600;background:var(--titlebar);color:var(--text)}
 .mapp{height:52px;flex:none;display:flex;align-items:center;padding:0 4px 0 0;background:var(--titlebar);border-bottom:1px solid var(--chrome-line)}
 .mapp .lead{width:48px;display:flex;justify-content:center;color:var(--muted)}
