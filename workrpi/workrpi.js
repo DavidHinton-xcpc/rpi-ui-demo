@@ -367,8 +367,8 @@
         <span class="acts"><button class="tbtn" title="${tr('节点连接', 'Node connections')}">${i('cloud-cog', 19)}</button></span>
       </header>
       <div class="mbody"><div class="mthread" id="mthread">${mobileWelcome()}</div></div>
-      <div class="mcomposer"><div class="box"><textarea id="mdraft" rows="1" placeholder="${tr('输入消息', 'Enter a message')}"></textarea><button class="send" id="msend">${i('arrow-up', 17)}</button></div>
-        <div class="mfoot"><span class="m">${i('gauge', 12)} ${tr('上下文 38%', 'Context 38%')}</span><span class="m">${i('timer', 12)} ${tr('本轮 —', 'No timing')}</span><span class="sp"></span><span class="m">${i('plus', 12)} ${tr('添加附件', 'Add attachment')}</span></div></div>
+      <div class="mcomposer"><div class="box"><textarea id="mdraft" rows="1" placeholder="${tr('输入消息', 'Enter a message')}"></textarea><button class="mattach" id="mAttach" title="${tr('添加附件', 'Add attachment')}">${i('paperclip', 19)}</button><button class="send idle" id="msend">${i('arrow-up', 17)}</button></div>
+        <div class="mfoot"><span class="m">${i('gauge', 13)} ${tr('38.2k / 100k (38.0%)', '38.2k / 100k (38.0%)')}</span><span class="m">${i('timer', 13)} ${tr('本轮 —', 'No timing')}</span></div></div>
       <div class="mscrim" id="mscrim"></div>
       <aside class="mdrawer" id="mdrawer">
         <div class="dh"><img src="${LOGO}" alt=""><b>WorkrPi</b></div>
@@ -388,8 +388,11 @@
     wireMobile();
   }
   function mobileWelcome() {
-    return `<div class="mwelcome"><img src="${LOGO}" alt=""><h2>${tr('今天想做点什么？', 'What shall we build?')}</h2><p>${tr('描述一个任务，从当前项目开始。', 'Describe a task. Start from the current project.')}</p></div>
-      <div class="msug">${[['了解项目', 'Explore project', 'sparkles', '读取当前项目，介绍项目结构和主要入口。'], ['审阅变更', 'Review changes', 'file-diff', '审阅当前 Git 变更，指出可能存在的问题。'], ['检查测试', 'Check tests', 'flask-conical', '运行当前项目的测试，汇总失败的原因。']].map(([l, e, ic, fill]) => `<button data-fill="${fill}">${i(ic, 17)}<span>${tr(l, e)}</span></button>`).join('')}</div>`;
+    // workspace_welcome.dart: rpi-gear 48px, headline, then a Wrap of StadiumBorder shortcuts
+    // (folder / git-pull-request / list-checks icons, 17px, min 44x36, padding h10).
+    const sugs = [['了解项目', 'Explore project', 'folder', '梳理项目结构，列出主要入口和模块边界。'], ['审阅变更', 'Review changes', 'git-pull-request', '审阅当前工作区变更，指出可能的回归。'], ['检查测试', 'Check tests', 'list-checks', '找出当前功能缺少的测试覆盖。']];
+    return `<div class="mwelcome"><img class="gear" src="../assets/rpi-gear.png" alt=""><h2>${tr('今天想做点什么？', 'What would you like to do today?')}</h2></div>
+      <div class="msug">${sugs.map(([l, e, ic, fill]) => `<button data-fill="${fill}">${i(ic, 17)}<span>${tr(l, e)}</span></button>`).join('')}</div>`;
   }
   function mAnswer(html) { return `<div style="display:flex;flex-direction:column;gap:8px"><div class="answer" style="margin:0"><div class="who"><span class="avatar bot"><img src="${LOGO}" alt=""></span><span>rpi</span></div><div class="prose">${html}</div></div></div>`; }
   function mUser(text) { return `<div class="turn-user" style="margin:0"><div class="bubble" style="max-width:85%">${esc(text)}</div><span class="avatar">${tr('你', 'You')}</span></div>`; }
@@ -414,7 +417,8 @@
     document.querySelectorAll('.dleaf,.drow').forEach((r) => r.onclick = () => { if (r.dataset.sid) { state.activeSession = r.dataset.sid; const sc = $('#script'); sc.value = NAV[0].children[0].children.find((n) => n.id === r.dataset.sid).script; mobile(); return; } document.querySelectorAll('.dleaf,.drow').forEach((x) => x.classList.remove('on')); if (r.classList.contains('dleaf')) r.classList.add('on'); setD(false); });
     document.querySelectorAll('.msug button').forEach((b) => b.onclick = () => { $('#mdraft').value = b.dataset.fill; $('#mdraft').focus(); });
     $('#msend').onclick = () => { const d = $('#mdraft'); const v = d.value.trim(); if (v) { typedPrompt = v; d.value = ''; } playMobile($('#script').value); };
-    const d = $('#mdraft'); d.oninput = () => { d.style.height = 'auto'; d.style.height = Math.min(140, d.scrollHeight) + 'px'; }; d.onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('#msend').click(); } };
+    const d = $('#mdraft'); d.oninput = () => { d.style.height = 'auto'; d.style.height = Math.min(140, d.scrollHeight) + 'px'; $('#msend').classList.toggle('idle', !d.value.trim()); }; d.onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('#msend').click(); } };
+    $('#mAttach') && ($('#mAttach').onclick = () => { $('#mdraft').focus(); });
   }
 
   // one-time dismiss handler for the config menu (never re-register inside render)
