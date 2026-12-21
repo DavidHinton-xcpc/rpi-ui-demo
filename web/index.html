@@ -1,19 +1,21 @@
 <!doctype html><html lang="en"><head><script>(function registerWorker(base) {
-  if (!("serviceWorker" in navigator)) return;
-  // The worker must control the page before the app issues its first API call,
-  // otherwise that request reaches GitHub Pages and 404s. First visit: register,
-  // then reload once under worker control. Later visits are controlled from the
-  // start (the registration is persisted by the browser).
-  window.addEventListener("load", async () => {
+  if (!("serviceWorker" in navigator)) { window.__rpiSwReady = Promise.resolve(false); return; }
+  // The app must not issue its first API call until this page is controlled by
+  // the worker, otherwise that request reaches GitHub Pages and 404s. Register
+  // immediately (not on load); on the first visit wait for the worker to claim
+  // the page and reload once so the app boots under worker control.
+  window.__rpiSwReady = (async () => {
     try {
-      const reg = await navigator.serviceWorker.register(base + "/web/demo-sw.js", { scope: base + "/web/" });
-      if (navigator.serviceWorker.controller) return;
-      await new Promise((resolve) => {
-        navigator.serviceWorker.addEventListener("controllerchange", resolve, { once: true });
-      });
-      location.reload();
-    } catch {}
-  });
-})("/rpi-ui-demo");</script><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"/><meta name="theme-color" content="#f5f5f7"/><title>rpi — Workspace</title><link rel="icon" type="image/svg+xml" href="./favicon.svg?v=2"/><link rel="manifest" href="./manifest.webmanifest"/><link rel="apple-touch-icon" sizes="512x512" href="./manifest-icon-maskable.png?v=3"/><meta name="apple-mobile-web-app-title" content="rpi"/><meta name="apple-mobile-web-app-status-bar-style" content="default"/>  <script type="module" crossorigin src="./assets/index-PhQZ4-b_.js"></script>
+      await navigator.serviceWorker.register(base + "/web/demo-sw.js", { scope: base + "/web/" });
+      if (navigator.serviceWorker.controller) return true;
+      const claimed = await Promise.race([
+        new Promise((resolve) => navigator.serviceWorker.addEventListener("controllerchange", () => resolve(true), { once: true })),
+        new Promise((resolve) => setTimeout(() => resolve(false), 5000)),
+      ]);
+      if (claimed) { location.reload(); return new Promise(() => {}); }
+      return false;
+    } catch { return false; }
+  })();
+})("/rpi-ui-demo");</script><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"/><meta name="theme-color" content="#f5f5f7"/><title>rpi — Workspace</title><link rel="icon" type="image/svg+xml" href="./favicon.svg?v=2"/><link rel="manifest" href="./manifest.webmanifest"/><link rel="apple-touch-icon" sizes="512x512" href="./manifest-icon-maskable.png?v=3"/><meta name="apple-mobile-web-app-title" content="rpi"/><meta name="apple-mobile-web-app-status-bar-style" content="default"/>  <script type="module">await (window.__rpiSwReady ?? Promise.resolve());await import("./assets/index-PhQZ4-b_.js");</script>
   <link rel="stylesheet" crossorigin href="./assets/index-BgVcI94X.css">
 </head><body><div id="root"></div></body></html>

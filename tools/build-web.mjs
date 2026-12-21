@@ -67,22 +67,38 @@ writeFileSync(join(frontend, "vite.demo.config.mjs"), [
 mkdirSync(OUT, { recursive: true });
 execFileSync(join(frontend, "node_modules", ".bin", "vite"), ["build", "--config", join(frontend, "vite.demo.config.mjs")], { cwd: frontend, stdio: "inherit", env: { ...process.env, NODE_PATH: join(frontend, "node_modules") } });
 writeFileSync(join(OUT, "BUILD.json"), JSON.stringify({ repository: "https://github.com/pi-rust/rpi-extension", license: "MIT", commit, ref: REF, package: PKG, version, base: BASE, builtAt: new Date().toISOString() }, null, 2) + "\n");
+deferEntryUntilWorkerReady(OUT);
 console.log(`built → ${OUT}`);
 
 function registerWorker(base) {
-  if (!("serviceWorker" in navigator)) return;
-  // The worker must control the page before the app issues its first API call,
-  // otherwise that request reaches GitHub Pages and 404s. First visit: register,
-  // then reload once under worker control. Later visits are controlled from the
-  // start (the registration is persisted by the browser).
-  window.addEventListener("load", async () => {
+  if (!("serviceWorker" in navigator)) { window.__rpiSwReady = Promise.resolve(false); return; }
+  // The app must not issue its first API call until this page is controlled by
+  // the worker, otherwise that request reaches GitHub Pages and 404s. Register
+  // immediately (not on load); on the first visit wait for the worker to claim
+  // the page and reload once so the app boots under worker control.
+  window.__rpiSwReady = (async () => {
     try {
-      const reg = await navigator.serviceWorker.register(base + "/web/demo-sw.js", { scope: base + "/web/" });
-      if (navigator.serviceWorker.controller) return;
-      await new Promise((resolve) => {
-        navigator.serviceWorker.addEventListener("controllerchange", resolve, { once: true });
-      });
-      location.reload();
-    } catch {}
-  });
+      await navigator.serviceWorker.register(base + "/web/demo-sw.js", { scope: base + "/web/" });
+      if (navigator.serviceWorker.controller) return true;
+      const claimed = await Promise.race([
+        new Promise((resolve) => navigator.serviceWorker.addEventListener("controllerchange", () => resolve(true), { once: true })),
+        new Promise((resolve) => setTimeout(() => resolve(false), 5000)),
+      ]);
+      if (claimed) { location.reload(); return new Promise(() => {}); }
+      return false;
+    } catch { return false; }
+  })();
+}
+
+// The built index.html loads the app with a classic <script type=module src=…>.
+// Turn that into an inline module that awaits worker readiness, then imports the
+// same entry chunk. The chunk name is produced by Vite, so read it back.
+function deferEntryUntilWorkerReady(outDir) {
+  const indexPath = join(outDir, "index.html");
+  const html = readFileSync(indexPath, "utf8");
+  const m = /<script type="module" crossorigin src="(\.\/assets\/[^"]+)"><\/script>/.exec(html);
+  if (!m) throw new Error("entry module script not found in " + indexPath);
+  const entry = m[1];
+  const deferred = `<script type="module">await (window.__rpiSwReady ?? Promise.resolve());await import(${JSON.stringify(entry)});</script>`;
+  writeFileSync(indexPath, html.replace(m[0], deferred));
 }
