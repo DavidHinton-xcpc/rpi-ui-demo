@@ -27,8 +27,8 @@
 
 ```bash
 node tools/verify-tui.mjs      # 43 项：键位、斜杠命令、补全弹窗、点击候选直接执行、面板、主题、播放
-node tools/verify-web.mjs      # 47 项：登录、会话点击、工具组、模型/思考、设置、移动端、登出
-node tools/verify-workrpi.mjs  # 42 项：几何/配色 token、会话切换、播放、检查器、配置菜单、移动端
+node tools/verify-web.mjs      # 50 项：登录、会话点击、文件面板、变更 diff、工具组、模型/思考、设置、移动端、登出
+node tools/verify-workrpi.mjs  # 50 项：几何/配色 token、会话切换、播放、检查器、配置菜单、资源目录/设置/目标/协同/终端、移动端
 node tools/verify-i18n.mjs     # 6 项：入口页 / TUI / WorkrPi 的中英切换与持久化
 ```
 

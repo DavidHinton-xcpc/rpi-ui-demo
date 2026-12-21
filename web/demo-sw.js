@@ -282,8 +282,33 @@ function route(method, path, params, body) {
     if (rest === "metadata") { if (project) project.archived = !!body?.archived; return json(200, { project }); }
     if (rest === "git/status") return json(200, { isRepository: true, branch: pid === "project-app" ? "feature/rate-limit" : "main", isDetached: false, repositoryRoot: project?.path ?? "/workspace/x", isWorktree: false, worktreePath: null, files: [{ path: "src/http/router.rs", status: " M", staged: false, unstaged: true }, { path: "docs/rate-limit.md", status: "??", staged: false, unstaged: true }] });
     if (rest === "git/diff") return json(200, { path: params.get("path"), patch: `--- a/${params.get("path")}\n+++ b/${params.get("path")}\n@@ -1,3 +1,4 @@\n context line\n-removed line\n+added line\n+another added line\n` });
-    if (rest === "files") return json(200, { path: params.get("path") ?? "", entries: [{ name: "src", path: "src", kind: "directory", size: 0 }, { name: "docs", path: "docs", kind: "directory", size: 0 }, { name: "README.md", path: "README.md", kind: "file", size: 1420 }, { name: "Cargo.toml", path: "Cargo.toml", kind: "file", size: 310 }] });
-    if (rest === "file") { const p = params.get("path") ?? ""; return json(200, { path: p, content: p.endsWith(".toml") ? "[package]\nname = \"demo-api\"\nversion = \"0.4.2\"\n" : `# ${project?.name ?? "demo"}\n\nA sample project used by the rpi web demo.\n` }); }
+    if (rest === "files") {
+      const dir = params.get("path") ?? "";
+      const entries = dir === "src" ? [
+        { name: "auth", path: "src/auth", kind: "directory", size: 0 },
+        { name: "http", path: "src/http", kind: "directory", size: 0 },
+        { name: "main.rs", path: "src/main.rs", kind: "file", size: 980 },
+      ] : dir === "docs" ? [
+        { name: "rate-limit.md", path: "docs/rate-limit.md", kind: "file", size: 2048 },
+      ] : [
+        { name: "src", path: "src", kind: "directory", size: 0 },
+        { name: "docs", path: "docs", kind: "directory", size: 0 },
+        { name: "README.md", path: "README.md", kind: "file", size: 1420 },
+        { name: "Cargo.toml", path: "Cargo.toml", kind: "file", size: 310 },
+      ];
+      return json(200, { path: dir, entries });
+    }
+    if (rest === "file") {
+      const p = params.get("path") ?? "";
+      const content = p.endsWith(".toml")
+        ? "[package]\nname = \"demo-api\"\nversion = \"0.4.2\"\n\n[dependencies]\ntokio = \"1\"\n"
+        : p.endsWith(".rs")
+          ? "fn main() {\n    // Entry point for the fictional demo-api service.\n    println!(\"demo-api ready\");\n}\n"
+          : p.endsWith(".md")
+            ? `# ${p}\n\nThis is a placeholder document in the rpi Web demo.\n`
+            : `# ${project?.name ?? "demo"}\n\nA sample project used by the rpi web demo.\n`;
+      return json(200, { path: p, content });
+    }
     if (rest === "resources") return json(200, { version: 1, success: true, operation: "list", scope: params.get("scope") ?? "global", kind: null, name: null, data: { outcome: "observed", resources: [] } });
     if (rest === "upload") return json(201, { name: "notes.txt", path: ".rpi/uploads/notes.txt", size: 5 });
     return json(200, ok({}, "noop"));

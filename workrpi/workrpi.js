@@ -12,7 +12,8 @@
     mode: localStorage.getItem('rpi-demo-wp-mode') || 'light',
     scheme: localStorage.getItem('rpi-demo-wp-scheme') || 'codex',
     lang: localStorage.getItem('rpi-demo-wp-lang') || (window.rpiDemoLang ? window.rpiDemoLang() : 'zh'),
-    page: 'chat', // chat | settings
+    page: 'chat', // chat | settings | resources | goal | collab | terminal
+    settingsSection: 'appearance', resourceTab: 'all',
     inspector: true, inspTab: 'files', inspectorFullscreen: false,
     model: 'sample/reasoner', thinking: 'high', running: false, mobileDrawer: false, cfgOpen: false,
     activeSession: 's1',
@@ -73,13 +74,15 @@
 
   // ---------- desktop: shell ----------
   function rail() {
+    const pg = (id, icon, title, label) => `<button class="tbtn ${state.page === id ? 'on' : ''}" id="rail${id === 'settings' ? 'Settings' : id}" data-page="${id}" title="${title}">${i(icon, 17)}<span class="rail-label">${label}</span></button>`;
     return `<nav class="rail">
-      <button class="tbtn" title="${tr('对话', 'Chat')}">${i('terminal', 17)}</button>
-      <button class="tbtn" title="${tr('资源', 'Resources')}">${i('blocks', 17)}</button>
-      <button class="tbtn" title="${tr('目标模式', 'Goal Mode')}">${i('goal', 17)}</button>
-      <button class="tbtn" title="${tr('工作协同', 'Collaboration')}">${i('monitor-smartphone', 17)}</button>
+      ${pg('chat', 'terminal', tr('对话', 'Chat'), tr('对话', 'Chat'))}
+      ${pg('resources', 'blocks', tr('扩展 / 资源目录', 'Extensions / Resource Catalog'), tr('扩展', 'Extensions'))}
+      ${pg('goal', 'goal', tr('目标模式', 'Goal Mode'), tr('目标', 'Goal'))}
+      ${pg('collab', 'monitor-smartphone', tr('工作协同', 'Collaboration'), tr('协同', 'Collaboration'))}
       <span class="spacer"></span>
-      <button class="tbtn ${state.page === 'settings' ? 'on' : ''}" id="railSettings" title="${tr('设置', 'Settings')}">${i('settings-2', 17)}</button>
+      ${pg('terminal', 'square-terminal', tr('终端', 'Terminal'), tr('终端', 'Terminal'))}
+      ${pg('settings', 'settings-2', tr('设置', 'Settings'), tr('设置', 'Settings'))}
     </nav>`;
   }
   function navTree(items, depth = 0) {
@@ -115,7 +118,8 @@
   }
   function titlebar() {
     const active = NAV.flatMap((n) => n.children ?? []).flatMap((n) => n.children ?? []).find((n) => n.id === state.activeSession);
-    const title = state.page === 'settings' ? tr('设置', 'Settings') : (active?.label ?? SCRIPTS[$('#script').value]?.prompt ?? '');
+    const pageTitles = { settings: tr('设置', 'Settings'), resources: tr('资源目录', 'Resource Catalog'), goal: tr('目标模式', 'Goal Mode'), collab: tr('工作协同', 'Collaboration'), terminal: tr('终端', 'Terminal') };
+    const title = pageTitles[state.page] ?? (active?.label ?? SCRIPTS[$('#script').value]?.prompt ?? '');
     const chat = state.page === 'chat';
     return `<header class="titlebar">
       <div class="tb-left">
@@ -125,7 +129,7 @@
       </div>
       <div class="tb-title">${esc(title)}</div>
       <div class="tb-right">
-        ${state.page === 'settings' ? `<button class="tbtn wide" id="backChat">${i('arrow-left', 13)} ${tr('返回对话', 'Back to chat')}</button>` : ''}
+        ${state.page !== 'chat' ? `<button class="tbtn wide" id="backChat">${i('arrow-left', 13)} ${tr('返回对话', 'Back to chat')}</button>` : ''}
         ${chat ? `<button class="tbtn" title="${tr('切换明暗', 'Toggle appearance')}" id="modeBtn">${state.mode === 'dark' ? i('sun', 15) : i('moon', 15)}</button>
         <button class="tbtn" title="${tr('节点与协同', 'Node and collaboration')}">${i('globe', 15)}</button>
         <button class="tbtn ${state.inspectorFullscreen ? 'on' : ''}" id="fsBtn" title="${tr('全屏查看', 'Full Screen')}">${state.inspectorFullscreen ? i('minimize', 15) : i('maximize', 15)}</button>
@@ -235,31 +239,71 @@
         ${['src/http/router.rs', 'src/http/router_test.rs', 'src/auth/login.rs', 'src/retry.rs', 'docs/rate-limit.md', 'README.md'].map((f, k) => `<div class="file-row ${k === 0 ? 'on' : ''}">${i('file-text', 14)}<span class="nm">${f}</span></div>`).join('')}</div>` : ''}
     </aside>`;
   }
+  function pageShell(nav, main) { return `<main class="page">${nav}<div class="page-main">${main}</div></main>`; }
   function settingsPage() {
-    return `<main class="page">
-      <nav class="page-nav">
-        <div style="font-size:11px;color:var(--muted);padding:0 12px 8px">${tr('应用', 'Application')}</div>
-        <button class="ni" data-pg="general">${i('sliders-horizontal', 15)} ${tr('常规', 'General')}</button>
-        <button class="ni on" data-pg="appearance">${i('sun', 15)} ${tr('外观', 'Appearance')}</button>
-        <button class="ni" data-pg="model">${i('layers', 15)} ${tr('模型', 'Models')}</button>
-      </nav>
-      <div class="page-main">
-        <h1>${tr('外观', 'Appearance')}</h1><p class="lead">${tr('调整本机工作台的颜色、阅读宽度和信息密度。', 'Adjust the colors, reading width and information density of this workbench.')}</p>
-        <h2>${tr('明暗模式', 'Appearance')}</h2>
+    const sections = [
+      ['general', 'sliders-horizontal', tr('常规', 'General')],
+      ['appearance', 'sun', tr('外观', 'Appearance')],
+      ['model', 'layers', tr('模型', 'Models')],
+      ['nodes', 'network', tr('节点', 'Nodes')],
+      ['host', 'server', tr('Host 模式', 'Host Mode')],
+      ['updates', 'refresh-cw', tr('更新', 'Updates')],
+    ];
+    const nav = `<nav class="page-nav"><div style="font-size:11px;color:var(--muted);padding:0 12px 8px">${tr('应用', 'Application')}</div>${sections.map(([id, icon, label]) => `<button class="ni ${state.settingsSection === id ? 'on' : ''}" data-pg="${id}">${i(icon, 15)} ${label}</button>`).join('')}</nav>`;
+    const h2 = (t) => `<h2>${t}</h2>`;
+    const row = (b, d, right) => `<div class="set-row"><div class="l"><b>${b}</b>${d ? `<span>${d}</span>` : ''}</div>${right}</div>`;
+    const select = (t) => `<button class="select-like w">${t} ${i('chevron-down', 12)}</button>`;
+    let main = '';
+    if (state.settingsSection === 'general') {
+      main = `<h1>${tr('常规', 'General')}</h1><p class="lead">${tr('会话、更新提示与节点快捷方式。', 'Sessions, update hints and node shortcuts.')}</p>${h2(tr('会话启动', 'Session startup'))}${row(tr('默认项目', 'Default project'), tr('新会话使用的项目。', 'Project used by new conversations.'), select('demo-api'))}${row(tr('默认模型', 'Default model'), '', select('sample/reasoner'))}${row(tr('提交草稿模型', 'Commit draft model'), '', select(tr('跟随会话', 'Follow session')))}${h2(tr('应用更新', 'App updates'))}${row(tr('自动检查更新', 'Check for updates'), '', '<button class="select-like w">on</button>')}`;
+    } else if (state.settingsSection === 'model') {
+      main = `<h1>${tr('模型', 'Models')}</h1><p class="lead">${tr('配置供应商、密钥与默认模型。', 'Configure providers, keys and the default model.')}</p>${h2(tr('默认模型', 'Default model'))}${['sample/reasoner', 'sample/reasoner-mini', 'sample/fast', 'sample/vision'].map((m) => `<div class="set-row"><div class="l"><b>${m}</b><span>sample-provider</span></div><button class="select-like w">${m === state.model ? tr('当前', 'Current') : tr('选择', 'Select')}</button></div>`).join('')}${h2(tr('供应商', 'Providers'))}${row('sample-provider', tr('已保存 · 演示占位', 'Saved · demo placeholder'), select(tr('管理', 'Manage')))}`;
+    } else if (state.settingsSection === 'nodes') {
+      main = `<h1>${tr('节点', 'Nodes')}</h1><p class="lead">${tr('连接本机与其他节点。', 'Connect this machine and other nodes.')}</p>${h2(tr('本机节点', 'Local node'))}${row('demo-api', 'localhost · ready', '<span class="dot"></span>')}${h2(tr('连接其他节点', 'Connect to another node'))}${row('devbox.example', 'https://devbox.example:13031/', select(tr('连接', 'Connect')))}${row('192.0.2.20', 'http://192.0.2.20:13031/', select(tr('连接', 'Connect')))}`;
+    } else if (state.settingsSection === 'host') {
+      main = `<h1>${tr('Host 模式', 'Host Mode')}</h1><p class="lead">${tr('演示环境只显示占位设置，不启动进程。', 'The demo shows placeholder settings and starts no process.')}</p>${row(tr('Host 模式', 'Host Mode'), tr('新会话在同一 Host 域中运行。', 'New conversations run in a shared Host area.'), select(tr('关闭', 'Off')))}${row(tr('Host 高级设置', 'Advanced Host Settings'), '', select(tr('打开', 'Open')))}`;
+    } else if (state.settingsSection === 'updates') {
+      main = `<h1>${tr('更新', 'Updates')}</h1><p class="lead">${tr('演示页面不会检查或安装更新。', 'The demo never checks for or installs updates.')}</p>${row(tr('应用更新', 'App updates'), 'v0.1.71 · demo', select(tr('已是最新', 'Up to date')))}${row(tr('宿主更新', 'Host updates'), 'v1.4.0 · demo', select(tr('已是最新', 'Up to date')))}`;
+    } else {
+      main = `<h1>${tr('外观', 'Appearance')}</h1><p class="lead">${tr('调整本机工作台的颜色、阅读宽度和信息密度。', 'Adjust the colors, reading width and information density of this workbench.')}</p>${h2(tr('明暗模式', 'Appearance'))}
         <div class="mode-cards">
           <button class="mode-card ${state.mode === 'light' ? 'on' : ''}" data-mode-v="light"><div class="pv"><div class="sb"></div><div class="ln" style="top:24px;width:38%"></div><div class="ln" style="top:38px;width:30%"></div><div class="ln" style="top:52px;width:40%"></div></div><div class="cap">${i('sun', 14)} ${tr('浅色', 'Light')}</div></button>
           <button class="mode-card ${state.mode === 'dark' ? 'on' : ''}" data-mode-v="dark"><div class="pv dark"><div class="sb"></div><div class="ln" style="top:24px;width:38%"></div><div class="ln" style="top:38px;width:30%"></div><div class="ln" style="top:52px;width:40%"></div></div><div class="cap">${i('moon', 14)} ${tr('深色', 'Dark')}</div></button>
           <button class="mode-card"><div class="pv split"><div class="sb"></div><div class="r"></div><div class="ln" style="top:24px;width:38%"></div><div class="ln" style="top:38px;width:30%"></div><div class="ln" style="top:52px;width:40%"></div></div><div class="cap">${i('monitor', 14)} ${tr('跟随系统', 'System')}</div></button>
         </div>
-        <h2>${tr('对话阅读', 'Reading')}</h2>
-        <div class="set-row"><div class="l"><b>${tr('消息区域宽度', 'Message width')}</b><span>${tr('控制对话与输入栏的最大阅读宽度。', 'Maximum reading width for the conversation and composer.')}</span></div><button class="select-like w">标准 ${i('chevron-down', 12)}</button></div>
-        <div class="set-row"><div class="l"><b>${tr('消息字号', 'Message size')}</b></div><button class="select-like w">标准 ${i('chevron-down', 12)}</button></div>
-        <div class="set-row"><div class="l"><b>${tr('工具活动展示', 'Tool activity')}</b></div><button class="select-like w">分组摘要 ${i('chevron-down', 12)}</button></div>
-        <div class="set-row"><div class="l"><b>${tr('配色方案', 'Color scheme')}</b><span>theme_contract.rs presets</span></div>
-          <select class="select-like w" id="schemeSelect" style="font:inherit">${[['codex', 'Codex 黑白'], ['paper', '纸与苔绿'], ['ocean', '海湾蓝'], ['graphite', '石墨紫'], ['reddit', 'Reddit 橙']].map(([v, l]) => `<option value="${v}" ${state.scheme === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
-      </div>
-    </main>`;
+        ${h2(tr('对话阅读', 'Reading'))}${row(tr('消息区域宽度', 'Message width'), tr('控制对话与输入栏的最大阅读宽度。', 'Maximum reading width for the conversation and composer.'), select(tr('标准', 'Standard')))}${row(tr('消息字号', 'Message size'), '', select(tr('标准', 'Standard')))}${row(tr('工具活动展示', 'Tool activity'), '', select(tr('分组摘要', 'Grouped summary')))}${row(tr('配色方案', 'Color scheme'), 'theme_contract.rs presets', `<select class="select-like w" id="schemeSelect" style="font:inherit">${[['codex', 'Codex 黑白'], ['paper', '纸与苔绿'], ['ocean', '海湾蓝'], ['graphite', '石墨紫'], ['reddit', 'Reddit 橙']].map(([v, l]) => `<option value="${v}" ${state.scheme === v ? 'selected' : ''}>${l}</option>`).join('')}</select>`)}`;
+    }
+    return pageShell(nav, main);
   }
+  function resourcesPage() {
+    const tabs = [['all', tr('全部', 'All')], ['packages', tr('包', 'Packages')], ['extensions', tr('扩展', 'Extensions')], ['skills', tr('技能', 'Skills')], ['plugins', tr('插件', 'Plugins')]];
+    const cards = [
+      ['extension', 'Blocks', tr('已安装', 'Installed'), 'blocks', tr('工作区里的可组合资源。', 'Composable resources in the workspace.')],
+      ['skill', 'release-notes', tr('已安装', 'Installed'), 'file-text', tr('按标签范围整理发布说明。', 'Group release notes by tag range.')],
+      ['plugin', 'sample-plugin', tr('可下载', 'Available'), 'puzzle', tr('演示用插件条目，不执行任何代码。', 'Demo plugin entry; no code is executed.')],
+    ];
+    const filtered = cards.filter((c) => state.resourceTab === 'all' || (state.resourceTab === 'extensions' && c[0] === 'extension') || (state.resourceTab === 'skills' && c[0] === 'skill') || (state.resourceTab === 'plugins' && c[0] === 'plugin'));
+    return pageShell('', `<h1>${tr('资源目录', 'Resource Catalog')}</h1><p class="lead">${tr('扩展、技能、桌面插件与包的演示目录。', 'Demo catalog of extensions, skills, desktop plugins and packages.')}</p>
+      <div class="resource-tabs">${tabs.map(([id, label]) => `<button class="rtab ${state.resourceTab === id ? 'on' : ''}" data-rtab="${id}">${label}</button>`).join('')}</div>
+      <label class="search-field">${i('search', 15)}<input id="resourceSearch" placeholder="${tr('搜索插件', 'Search plugins')}"></label>
+      <div class="resource-grid" id="resourceGrid">${filtered.map(([kind, name, status, icon, desc]) => `<button class="resource-card" data-resource="${name}"><span class="ic">${i(icon, 20)}</span><b>${name}</b><span class="kind">${kind}</span><span class="status">${status}</span><span class="desc">${desc}</span></button>`).join('')}</div>
+      <div class="resource-detail" id="resourceDetail">${tr('选择一个资源查看详情。', 'Select a resource to see details.')}</div>`);
+  }
+  function goalPage() {
+    return pageShell('', `<h1>${tr('目标模式', 'Goal Mode')}</h1><p class="lead">${tr('当前分支的目标检查点与进度。', 'Goal checkpoints and progress for the current branch.')}</p>
+      <div class="goal-card"><div class="gh">${i('goal', 18)} <b>${tr('修复登录回归', 'Fix the login regression')}</b><span>${tr('进行中', 'In progress')}</span></div><p>${tr('定位 session TTL 单位错误，补齐回归测试并合并修复。', 'Locate the session TTL unit bug, add regression tests and merge the fix.')}</p><div class="goal-steps"><span class="done">${tr('定位原因', 'Diagnose')}</span><span class="on">${tr('编写测试', 'Add tests')}</span><span>${tr('提交修复', 'Ship fix')}</span></div></div>`);
+  }
+  function collabPage() {
+    return pageShell('', `<h1>${tr('工作协同', 'Collaboration')}</h1><p class="lead">${tr('本机与其他节点的连接演示。', 'Local and remote node connections.')}</p>
+      <div class="set-row"><div class="l"><b>${tr('本机节点', 'Local node')}</b><span>demo-api · localhost</span></div><span class="dot"></span></div>
+      <div class="set-row"><div class="l"><b>${tr('附近节点', 'Nearby nodes')}</b><span>${tr('演示中发现 2 个', '2 found in demo')}</span></div><button class="btn" id="scanNodes">${tr('刷新发现', 'Refresh')}</button></div>
+      <div class="set-row"><div class="l"><b>devbox.example</b><span>https://devbox.example:13031/</span></div><button class="btn">${tr('连接', 'Connect')}</button></div>`);
+  }
+  function terminalPage() {
+    return pageShell('', `<h1>${tr('终端', 'Terminal')}</h1><p class="lead">${tr('演示终端不执行命令，只显示脚本输出。', 'The demo terminal runs no commands; it shows scripted output.')}</p>
+      <div class="term-box"><div>$ cargo test -p demo-api auth</div><div>running 3 tests</div><div>test auth::login::rejects_wrong_password ... ok</div><div>test auth::login::issues_session_for_valid_user ... ok</div><div>test result: ok. 3 passed; 0 failed</div><div>$ <span class="term-cursor">▌</span></div></div>`);
+  }
+
   function desktop() {
     const chat = state.page === 'chat';
     const showNav = state.navOpen !== false;
@@ -270,7 +314,7 @@
         ${rail()}
         ${chat && showNav ? nav() : ''}
         ${chat && showNav ? '<div class="divider"></div>' : ''}
-        ${chat ? `<section class="conv"><div class="transcript" id="transcript"><div class="thread" id="thread"></div></div>${composer()}</section>` : settingsPage()}
+        ${chat ? `<section class="conv"><div class="transcript" id="transcript"><div class="thread" id="thread"></div></div>${composer()}</section>` : ({ settings: settingsPage, resources: resourcesPage, goal: goalPage, collab: collabPage, terminal: terminalPage }[state.page]?.() ?? settingsPage())}
         ${chat && showInsp ? '<div class="divider"></div>' + inspector() : ''}
       </div>
     </div>`;
@@ -349,7 +393,7 @@
   function refreshRunning() { const s = $('#send'); if (s) { s.className = 'send' + (state.running ? ' stop' : ''); s.innerHTML = state.running ? i('square', 12) : i('arrow-up', 16); } }
   function scrollEnd() { const t = $('#transcript'); if (t) t.scrollTop = t.scrollHeight; }
   function wireDesktop() {
-    $('#railSettings') && ($('#railSettings').onclick = () => { state.page = 'settings'; desktop(); });
+    document.querySelectorAll('.rail [data-page]').forEach((b) => b.onclick = () => { state.page = b.dataset.page; playing = null; desktop(); });
     $('#backChat') && ($('#backChat').onclick = () => { state.page = 'chat'; desktop(); });
     $('#toggleNav') && ($('#toggleNav').onclick = () => { state.navOpen = state.navOpen === false; desktop(); });
     $('#hideNav') && ($('#hideNav').onclick = () => { state.navOpen = false; desktop(); });
@@ -362,7 +406,11 @@
     document.querySelectorAll('.tree-row[data-id]').forEach((r) => r.onclick = () => { const id = r.dataset.id; const node = NAV[0].children[0].children.find((n) => n.id === id); if (node) { playing = null; state.running = false; state.activeSession = id; state.page = 'chat'; state.cfgOpen = false; $('#script').value = node.script; desktop(); } });
     document.querySelectorAll('.file-row').forEach((r) => r.onclick = () => { document.querySelectorAll('.file-row').forEach((x) => x.classList.remove('on')); r.classList.add('on'); });
     document.querySelectorAll('[data-mode-v]').forEach((b) => b.onclick = () => { state.mode = b.dataset.modeV; localStorage.setItem('rpi-demo-wp-mode', state.mode); applyMode(); desktop(); });
-    document.querySelectorAll('.ni[data-pg]').forEach((b) => b.onclick = () => { document.querySelectorAll('.ni').forEach((x) => x.classList.remove('on')); b.classList.add('on'); });
+    document.querySelectorAll('.ni[data-pg]').forEach((b) => b.onclick = () => { state.settingsSection = b.dataset.pg; desktop(); });
+    document.querySelectorAll('.rtab[data-rtab]').forEach((b) => b.onclick = () => { state.resourceTab = b.dataset.rtab; desktop(); const f = $('#resourceSearch'); if (f) f.value = ''; });
+    document.querySelectorAll('.resource-card[data-resource]').forEach((b) => b.onclick = () => { const d = $('#resourceDetail'); if (d) d.innerHTML = `<b>${esc(b.dataset.resource)}</b> · ${tr('演示条目，不安装、不执行。', 'Demo entry; nothing is installed or executed.')}`; });
+    $('#resourceSearch') && ($('#resourceSearch').oninput = (e) => { const q = e.target.value.toLowerCase(); document.querySelectorAll('.resource-card').forEach((c) => { const t = c.textContent.toLowerCase(); c.style.display = t.includes(q) ? '' : 'none'; }); });
+    $('#scanNodes') && ($('#scanNodes').onclick = () => { const d = $('#resourceDetail'); if (d) d.textContent = tr('发现完成：2 个演示节点。', 'Discovery complete: 2 demo nodes.'); });
     const ss = $('#schemeSelect'); if (ss) { ss.onchange = () => { state.scheme = ss.value; localStorage.setItem('rpi-demo-wp-scheme', state.scheme); applyMode(); }; }
     $('#newConv') && ($('#newConv').onclick = () => { const t = $('#thread'); t.dataset.init = ''; t.innerHTML = ''; renderThread(); $('#draft')?.focus(); });
     $('#send') && ($('#send').onclick = () => { if (playing) { playing = null; state.running = false; refreshRunning(); return; } const d = $('#draft'); const v = d.value.trim(); if (v) { typedPrompt = v; d.value = ''; } playDesktop($('#script').value); });

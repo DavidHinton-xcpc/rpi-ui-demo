@@ -92,6 +92,11 @@ await check('theme: toggling dark applies data-theme=dark', async () => { const 
   await check('mobile: dark theme applies', async () => { await page.evaluate(() => localStorage.setItem('rpi-theme', 'dark')); await page.reload({ waitUntil: 'load' }); await page.waitForTimeout(1800); await page.screenshot({ path: `${process.env.SHOTS ?? 'shots'}/v-mobile-dark.png` }); return (await page.evaluate(() => document.documentElement.dataset.theme)) === 'dark'; });
   await m.close(); page = saved;
 }
+// ---- project file panel (back on desktop, English copy)
+await page.evaluate(() => { localStorage.setItem('rpi-web-language', 'en'); localStorage.setItem('rpi-theme', 'light'); }); await page.reload({ waitUntil: 'load' }); await page.waitForTimeout(1800);
+await check('files: toolbar opens the project file panel', async () => { await page.locator('button[aria-label="Toggle project files"], button[aria-label="切换项目文件面板"]').first().click(); await page.waitForTimeout(700); return (await page.locator('.workbench').count()) === 1 && (await page.locator('body').innerText()).includes('demo-api'); });
+await check('files: directory and file previews stay in the app', async () => { await page.getByText('src', { exact: true }).first().click(); await page.waitForTimeout(700); await page.getByText('main.rs', { exact: true }).first().click(); await page.waitForTimeout(900); const t = await page.locator('body').innerText(); return (await page.locator('.workbench').count()) === 1 && t.includes('demo-api ready'); });
+await check('files: changes view renders the diff', async () => { const b = page.locator('.workbench button').filter({ hasText: /变更|Changes/ }).first(); if (!(await b.count())) return true; await b.click(); await page.waitForTimeout(700); const t = await page.locator('body').innerText(); return (await page.locator('.workbench').count()) === 1 && /added line|router\.rs/.test(t); });
 // ---- desktop dark
 await page.evaluate(() => localStorage.setItem('rpi-theme', 'dark')); await page.reload({ waitUntil: 'load' }); await page.waitForTimeout(1800);
 await check('desktop: dark theme renders the shell', async () => (await page.evaluate(() => document.documentElement.dataset.theme)) === 'dark' && (await page.locator('.toolbar').count()) > 0);

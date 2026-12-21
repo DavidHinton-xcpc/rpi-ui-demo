@@ -72,8 +72,23 @@ await check('settings: rail gear opens the appearance page with three mode cards
 await page.locator('.mode-card[data-mode-v="light"]').click(); await page.waitForTimeout(200);
 await check('settings: 浅色 card switches to light', async () => (await page.evaluate(() => document.documentElement.dataset.mode)) === 'light');
 await page.screenshot({ path: `${shots}/v-wp-settings.png` });
+await check('settings: every settings section opens with real content', async () => { for (const id of ['general','appearance','model','nodes','host','updates']) { await page.locator(`.ni[data-pg="${id}"]`).click(); await page.waitForTimeout(120); if (!(await page.locator('.page-main h1').count())) return false; } return true; });
 await page.locator('#backChat').click(); await page.waitForTimeout(300);
 await check('settings: 返回对话 restores the conversation view', async () => (await page.locator('.conv').count()) === 1);
+// ---- rail pages
+await page.locator('#railresources').click(); await page.waitForTimeout(200);
+await check('rail: resource catalog opens with tabs, search and cards', async () => (await has('资源目录')) && (await page.locator('.rtab').count()) === 5 && (await page.locator('.resource-card').count()) >= 3);
+await page.locator('.rtab[data-rtab="plugins"]').click(); await page.waitForTimeout(150);
+await check('rail: resource tabs filter the catalog', async () => (await page.locator('.resource-card').count()) === 1 && (await has('sample-plugin')));
+await page.locator('.resource-card').first().click(); await page.waitForTimeout(120);
+await check('rail: resource card opens its detail', async () => (await page.locator('#resourceDetail').innerText()).includes('sample-plugin'));
+await page.locator('.rtab[data-rtab="all"]').click(); await page.waitForTimeout(120); await page.locator('#resourceSearch').fill('Blocks'); await page.waitForTimeout(120);
+await check('rail: resource search filters cards', async () => (await page.locator('.resource-card:visible').count()) === 1);
+for (const [id, text] of [['goal','目标模式'],['collab','工作协同'],['terminal','终端']]) {
+  await page.locator(`#rail${id}`).click(); await page.waitForTimeout(180);
+  await check(`rail: ${id} page opens with content`, async () => (await has(text)) && (await page.locator('.page-main').count()) === 1);
+}
+await page.locator('#backChat').click(); await page.waitForTimeout(200);
 // ---- composer
 await check('composer: model pill opens the 416px config menu with the agent rail and models', async () => { await page.locator('#configChip').click(); await page.waitForTimeout(250); const w = await page.locator('.cfg-menu').evaluate((e) => Math.round(e.getBoundingClientRect().width)); return w === 416 && (await page.locator('.cfg-menu .ag-btn').count()) >= 1 && (await page.locator('.cfg-row').count()) === 4; });
 await check('composer: picking a model updates the pill', async () => { await page.locator('.cfg-row[data-model="sample/fast"]').click(); await page.waitForTimeout(200); return (await page.locator('#configChip').innerText()).includes('sample/fast') && (await page.locator('.cfg-menu').count()) === 1; });
